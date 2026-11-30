@@ -2,6 +2,7 @@
  * マッチングの組み合わせ決定（純粋関数）。
  *
  * - カジュアル: 待っている順に組む
+ * - フレンド: 同じ部屋コードの2人を組む
  * - レート戦: レートが近い相手と組む。待ち時間が長いほど許容するレート差を広げ、
  *   一定時間を過ぎたら誰とでも組む（人が少なくても対戦が成立するように）
  */
@@ -33,6 +34,19 @@ export function findPairs(entries, now) {
             if (usedCasual.has(j) || casual[j].playerId === casual[i].playerId) continue;
             usedCasual.add(i); usedCasual.add(j);
             pairs.push([casual[i], casual[j]]);
+            break;
+        }
+    }
+
+    // フレンド戦: 同じ部屋コードで待っている2人を組む
+    const friend = entries.filter(e => e.mode === MATCH_MODES.FRIEND && e.code).sort(byWait);
+    const usedFriend = new Set();
+    for (let i = 0; i < friend.length; i++) {
+        if (usedFriend.has(i)) continue;
+        for (let j = i + 1; j < friend.length; j++) {
+            if (usedFriend.has(j) || friend[j].code !== friend[i].code || friend[j].playerId === friend[i].playerId) continue;
+            usedFriend.add(i); usedFriend.add(j);
+            pairs.push([friend[i], friend[j]]);
             break;
         }
     }

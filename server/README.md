@@ -1,7 +1,7 @@
 # GG Demon オンライン対戦サーバー
 
-ランダムマッチ・レート戦のためのサーバーです。Cloudflare Workers の上で動きます。
-フレンド戦はブラウザ同士が直接つながる（P2P）ので、このサーバーを使いません。
+ランダムマッチ・レート戦・フレンド戦のためのサーバーです。Cloudflare Workers の上で動きます。
+フレンド戦は同じ部屋コードで待機列に並んだ2人を組みます（レート変動なし）。サーバーが未設定のときだけ、ブラウザ同士が直接つながる P2P で遊びます。
 
 ## 構成
 
@@ -104,7 +104,7 @@ npm run dev            # http://localhost:8787
 | GET | `/api/me` | 自分のプロフィール（要トークン） |
 | POST | `/api/name` | 表示名の変更（要トークン） |
 | GET | `/api/leaderboard` | レート上位50人 |
-| WebSocket | `/ws/queue?mode=ranked\|casual&char=...` | 待機列に並ぶ |
+| WebSocket | `/ws/queue?mode=ranked\|casual\|friend&char=...(&code=部屋コード)` | 待機列に並ぶ（friend は6文字の code が必須） |
 | WebSocket | `/ws/match/:id` | 対戦部屋に入る（再接続も同じ） |
 
 メッセージの形式は `js/online/protocol.js` と `src/index.js` を参照してください。互換性のない変更をしたら `PROTOCOL_VERSION` を上げると、古いクライアントには「再読み込みしてください」と表示されます。
@@ -113,4 +113,4 @@ npm run dev            # http://localhost:8787
 
 * アカウント作成に回数制限がありません。荒らしが出たら Cloudflare の Rate Limiting ルールを `/api/register` に設定してください。
 * 別の端末へのレート引き継ぎ（ログイン機能）は未実装です。
-* フレンド戦は接続の仲介に PeerJS の公開サーバーを使っています。回線によっては直接つながらない組み合わせがあります（中継用の TURN サーバーは未設定）。
+* サーバー未設定時のフレンド戦（P2P）は PeerJS の公開サーバーを使うため、回線によってはつながりません。

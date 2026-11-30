@@ -10,10 +10,10 @@
 | :--- | :--- | :--- |
 | RANKED MATCH | レートの近い相手と自動マッチング。勝敗でレートが変動 | サーバー経由 |
 | RANDOM MATCH | 待っている順に自動マッチング。レート変動なし | サーバー経由 |
-| FRIEND MATCH | 6文字の部屋コードを伝えて対戦 | P2P（サーバー不要） |
+| FRIEND MATCH | 6文字の部屋コードを伝えて対戦。レート変動なし | サーバー経由（サーバー未設定時はP2P） |
 
-* レート戦・ランダムマッチには対戦サーバー（Cloudflare Workers）が必要です。構成とデプロイ手順は [`server/README.md`](server/README.md) を参照してください。
-* サーバーのURLはビルド時の環境変数 `VITE_ONLINE_SERVER_URL` で指定します（`.env.example` 参照）。未設定の場合はフレンド戦のみ遊べます。
+* 対戦サーバー（Cloudflare Workers）を使います。フレンド戦もサーバー経由なので、スマホ回線同士でもつながります。構成とデプロイ手順は [`server/README.md`](server/README.md) を参照してください。
+* サーバーのURLはビルド時の環境変数 `VITE_ONLINE_SERVER_URL` で指定します（`.env.example` 参照）。未設定の場合はフレンド戦のみ、P2P（PeerJS）で遊べます。
 * アカウント登録は不要です。初回にプレイヤーIDが自動発行され、ブラウザに保存されます（ブラウザのデータを消すとレートは引き継げません）。
 
 ## CPU: MASTER（ゲーム理論AI）

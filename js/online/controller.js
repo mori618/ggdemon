@@ -15,7 +15,7 @@ import { getPvpChar } from './pvp.js';
 import { hasServer } from './config.js';
 import { getStoredAccount, getLocalName, fetchProfile, changeName, fetchLeaderboard } from './account.js';
 import { ServerSession } from './serverSession.js';
-import { P2PSession, normalizeRoomCode } from './p2pSession.js';
+import { P2PSession, normalizeRoomCode, generateRoomCode } from './p2pSession.js';
 
 const NATURAL_ENDS = [END_REASONS.KO, END_REASONS.DOUBLE_KO, END_REASONS.CHARGE, END_REASONS.DOUBLE_CHARGE, END_REASONS.TURN_LIMIT];
 const END_WAIT_MS = 6000; // 手元で決着がついてから、サーバーの確定結果を待つ時間
@@ -26,6 +26,8 @@ const st = {
     kind: null,        // 'server' | 'p2p'
     mode: null,        // MATCH_MODES
     charId: null,
+    roomCode: null,    // サーバー経由のフレンド戦の部屋コード
+    friendRole: null,  // 'host' | 'join'
     profile: null,     // サーバー上のプロフィール
     serverOk: false,
     inMatch: false,
@@ -84,6 +86,7 @@ const MESSAGES = {
     connection_lost: 'サーバーとの接続が切れました。',
     match_not_found: '対戦が見つかりませんでした。',
     room_not_found: '部屋が見つかりませんでした。コードを確認してください。',
+    invalid_code: '部屋コードが正しくありません。',
     connect_failed: '接続できませんでした。ネットワーク環境によっては直接つながらないことがあります。',
     peerjs_unavailable: '通信ライブラリを読み込めませんでした。ページを再読み込みしてください。',
     desync: '通信内容の食い違いを検出したため、対戦を中止しました。',
@@ -196,6 +199,21 @@ function beginQueue() {
     const account = getStoredAccount();
     if (!account) return openLobby(messageFor('unauthorized'));
 
+    if (st.mode === MATCH_MODES.FRIEND) {
+        // フレンド戦: 部屋コードを表示して、同じコードの相手が来るのを待つ
+        setNotice('');
+        if (st.friendRole === 'host') {
+            $('online-room-code').innerText = st.roomCode;
+            showOnlineScreen('host');
+        } else {
+            $('online-connecting-code').innerText = st.roomCode;
+            showOnlineScreen('connecting');
+        }
+        st.session = new ServerSession(account.token, handlers);
+        st.session.queue(st.mode, st.charId, st.roomCode);
+        return;
+    }
+
     showOnlineScreen('searching');
     setNotice('');
     $('online-search-mode').innerText = st.mode === MATCH_MODES.RANKED ? 'RANKED MATCH' : 'RANDOM MATCH';
@@ -208,6 +226,24 @@ function beginQueue() {
 
     st.session = new ServerSession(account.token, handlers);
     st.session.queue(st.mode, st.charId);
+}
+
+// フレンド戦（サーバー経由）。スマホ回線でもつながりやすい。
+// 部屋コードを決めてからキャラクターを選び、同じコードで待機列に並ぶ
+function startServerFriend(role, code) {
+    shutdown();
+    st.kind = 'server';
+    st.mode = MATCH_MODES.FRIEND;
+    st.friendRole = role;
+    st.roomCode = role === 'host' ? generateRoomCode() : code;
+    gameState.gameMode = GAME_MODES.ONLINE;
+    setNotice('');
+    st.deps.showCharSelect();
+}
+
+function startFriend(role, code) {
+    if (st.serverOk) startServerFriend(role, code);
+    else startP2P(role, code); // サーバー未設定ならP2Pで
 }
 
 function startP2P(role, code) {
@@ -419,7 +455,7 @@ function showResult(title, desc, result, rating) {
         show('btn-online-again', !gone);
         if (gone) setResultNote(messageFor('peer_left'));
     } else {
-        again.innerText = 'もう一度マッチング';
+        again.innerText = st.mode === MATCH_MODES.FRIEND ? '同じ部屋で再戦' : 'もう一度マッチング';
         show('btn-online-again', true);
     }
 
@@ -597,7 +633,7 @@ export const online = {
 
     hostRoom() {
         sound.playSE('click');
-        startP2P('host');
+        startFriend('host');
     },
 
     showJoin() {
@@ -611,7 +647,7 @@ export const online = {
         const code = normalizeRoomCode($('online-join-input').value);
         if (!code) return setNotice('部屋コードは6文字です。');
         sound.playSE('click');
-        startP2P('join', code);
+        startFriend('join', code);
     },
 
     // 待機・部屋作成・接続のキャンセル
@@ -717,7 +753,7 @@ export const online = {
             return;
         }
         // サーバー対戦: 同じモード・同じキャラクターで並び直す
-        const { mode, charId } = st;
+        const { mode, charId, roomCode, friendRole } = st;
         shutdown();
         const ov = $('result-overlay');
         ov.classList.add('hidden');
@@ -725,6 +761,8 @@ export const online = {
         st.kind = 'server';
         st.mode = mode;
         st.charId = charId;
+        st.roomCode = roomCode;
+        st.friendRole = friendRole;
         gameState.gameMode = GAME_MODES.ONLINE;
         beginQueue();
     }

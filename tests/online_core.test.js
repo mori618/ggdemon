@@ -141,6 +141,14 @@ describe('マッチング', () => {
         expect(findPairs([e('a', 'ranked', 100, 0), e('b', 'ranked', 3000, 0)], OPEN_AFTER_MS)).toHaveLength(1);
     });
 
+    it('フレンド戦は同じ部屋コードの2人だけを組む', () => {
+        const f = (key, code, joinedAt, playerId = key) => ({ ...e(key, 'friend', 1500, joinedAt, playerId), code });
+        const entries = [f('a', 'AAAAAA', 0), f('x', 'BBBBBB', 1), f('b', 'AAAAAA', 2), f('c', 'AAAAAA', 3), f('s', 'CCCCCC', 4, 'self'), f('s2', 'CCCCCC', 5, 'self'), e('r', 'casual', 1500, 6)];
+        const pairs = findPairs(entries, 10);
+        expect(pairs.map(p => p.map(x => x.key))).toEqual([['a', 'b']]);
+        expect(needsRetry(entries, pairs)).toBe(false);
+    });
+
     it('同じプレイヤー同士は組まない', () => {
         const entries = [e('a1', 'ranked', 1500, 0, 'a'), e('a2', 'ranked', 1500, 1, 'a'), e('c1', 'casual', 1500, 0, 'c'), e('c2', 'casual', 1500, 1, 'c')];
         const pairs = findPairs(entries, 99999);
