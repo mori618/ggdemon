@@ -103,7 +103,8 @@ test('不正な接続は理由つきで断られる', async () => {
     const cases = [
         [`${WS_BASE}/ws/queue?v=${V}&token=${'0'.repeat(64)}&mode=ranked&char=NORMAL`, 'unauthorized'],
         [`${WS_BASE}/ws/queue?v=999&token=${p.token}&mode=ranked&char=NORMAL`, 'version_mismatch'],
-        [`${WS_BASE}/ws/queue?v=${V}&token=${p.token}&mode=friend&char=NORMAL`, 'invalid_mode'],
+        [`${WS_BASE}/ws/queue?v=${V}&token=${p.token}&mode=solo&char=NORMAL`, 'invalid_mode'],
+        [`${WS_BASE}/ws/queue?v=${V}&token=${p.token}&mode=friend&char=NORMAL`, 'invalid_code'],
         [`${WS_BASE}/ws/queue?v=${V}&token=${p.token}&mode=ranked&char=VOID_EATER`, 'invalid_character'],
         [`${WS_BASE}/ws/match/${crypto.randomUUID()}?v=${V}&token=${p.token}`, 'match_not_found']
     ];
@@ -246,6 +247,29 @@ test('待機をキャンセルした人とは組まれない / 同じ人の二�
     const qc = open(queueUrl(c, 'casual', 'NORMAL'));
     const [mb, mc] = await Promise.all([qb2.next('matched'), qc.next('matched')]);
     assert.equal(mb.matchId, mc.matchId);
+});
+
+test('フレンド戦: 同じ部屋コードの相手とだけ組まれ、レートは変わらない', async () => {
+    const a = await register('FrA'), b = await register('FrB'), x = await register('FrX');
+    const fq = (p, code) => open(`${queueUrl(p, 'friend', 'NORMAL')}&code=${code}`);
+    const qa = fq(a, 'ABCDEF');
+    await qa.next('queued');
+    const qx = fq(x, 'ZZZZZZ');
+    await qx.next('queued');
+    const qb = fq(b, 'ABCDEF');
+    const [ma, mb] = await Promise.all([qa.next('matched'), qb.next('matched')]);
+    assert.equal(ma.matchId, mb.matchId);
+    qx.send({ t: 'cancel' });
+
+    const sa = open(matchUrl(a, ma.matchId)), sb = open(matchUrl(b, ma.matchId));
+    const [startA] = await Promise.all([sa.next('start'), sb.next('start')]);
+    assert.equal(startA.mode, 'friend');
+    sa.send({ t: 'forfeit' });
+    const [endA, endB] = await Promise.all([sa.next('end'), sb.next('end')]);
+    assert.equal(endA.result, 'LOSE');
+    assert.equal(endB.result, 'WIN');
+    assert.equal(endB.rating, null);
+    assert.equal((await api('/api/me', { token: b.token })).data.rating, 1500);
 });
 
 test('他人の試合には入れない', async () => {

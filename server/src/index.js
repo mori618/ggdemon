@@ -18,6 +18,7 @@ import { sha256Hex, randomHex } from '../../js/online/commit.js';
 const QUEUE_RETRY_MS = 2000;   // レート差の許容幅が広がるのを待って再判定する間隔
 const CLEANUP_MS = 60000;      // 試合終了後、部屋のデータを消すまでの時間
 const WS_OPEN = 1;
+const FRIEND_CODE_RE = /^[A-Z2-9]{6}$/; // フレンド戦の部屋コード（6文字）
 
 // 時間設定。環境変数（TURN_MS など）で上書きできる（主に自動テスト用）
 function timing(env) {
@@ -185,10 +186,13 @@ export default {
                 if (path === '/ws/queue') {
                     const mode = url.searchParams.get('mode');
                     const charId = url.searchParams.get('char');
-                    if (mode !== MATCH_MODES.RANKED && mode !== MATCH_MODES.CASUAL) return rejectSocket('invalid_mode');
+                    if (mode !== MATCH_MODES.RANKED && mode !== MATCH_MODES.CASUAL && mode !== MATCH_MODES.FRIEND) return rejectSocket('invalid_mode');
                     if (!isPvpCharId(charId)) return rejectSocket('invalid_character');
+                    const code = url.searchParams.get('code') || '';
+                    if (mode === MATCH_MODES.FRIEND && !FRIEND_CODE_RE.test(code)) return rejectSocket('invalid_code');
                     const stub = env.MATCHMAKER.get(env.MATCHMAKER.idFromName('global'));
-                    return stub.fetch(new Request(`https://do/queue?mode=${mode}&char=${charId}`, { headers }));
+                    const q = `mode=${mode}&char=${charId}` + (mode === MATCH_MODES.FRIEND ? `&code=${code}` : '');
+                    return stub.fetch(new Request(`https://do/queue?${q}`, { headers }));
                 }
 
                 const matchId = path.slice('/ws/match/'.length);
@@ -245,6 +249,7 @@ export class Matchmaker extends DurableObject {
             rating: player.rating,
             mode,
             charId: url.searchParams.get('char'),
+            code: url.searchParams.get('code') || null,
             joinedAt: Date.now(),
             done: false
         });

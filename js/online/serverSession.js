@@ -1,5 +1,5 @@
 /**
- * サーバー経由の対戦（ランダムマッチ / レート戦）の通信。
+ * サーバー経由の対戦（ランダムマッチ / レート戦 / フレンド戦）の通信。
  *
  *   queue()  → 待機列に並ぶ → 相手が見つかると対戦部屋へ自動で入室
  *   対戦中は手をサーバーに送り、両者の手が揃うと結果が返ってくる（判定はサーバー）
@@ -38,9 +38,11 @@ export class ServerSession {
 
     // --- 待機列 ---
 
-    queue(mode, charId) {
+    // code: フレンド戦の部屋コード（同じコードで並んだ2人が対戦する）
+    queue(mode, charId, code = null) {
         this.phase = 'queue';
-        const q = `v=${PROTOCOL_VERSION}&token=${this.token}&mode=${encodeURIComponent(mode)}&char=${encodeURIComponent(charId)}`;
+        let q = `v=${PROTOCOL_VERSION}&token=${this.token}&mode=${encodeURIComponent(mode)}&char=${encodeURIComponent(charId)}`;
+        if (code) q += `&code=${encodeURIComponent(code)}`;
         const ws = this.open(wsUrl(`/ws/queue?${q}`));
         ws.onmessage = (e) => {
             const msg = this.parse(e.data);
