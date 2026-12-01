@@ -80,6 +80,11 @@ export class ServerSession {
             if (this.ws !== ws) return;
             this.stopPing();
             if (this.phase === 'joining' || this.phase === 'playing') this.scheduleReconnect();
+            else if (this.phase === 'result') {
+                // 結果画面で切れた → サーバー側でも連戦は終了扱いになる
+                this.phase = 'closed';
+                this.emit('onSeriesClosed', 'disconnected');
+            }
         };
     }
 
@@ -92,10 +97,14 @@ export class ServerSession {
                 this.myMove = null;
                 this.emit('onStart', msg);
                 break;
-            case 'game_end':
-                // 連戦の1本が終わった（シリーズは続く）。次の1本は 'start' で始まる
-                this.myMove = null;
-                this.emit('onGameEnd', msg);
+            case 'opp_rematch':
+                this.emit('onRematchRequested');
+                break;
+            case 'series_closed':
+                // 連戦の受付が終わった（誰かが抜けた / 時間切れ）
+                this.phase = 'closed';
+                this.detach();
+                this.emit('onSeriesClosed', msg.reason);
                 break;
             case 'sync':
                 this.onSync(msg);
@@ -113,8 +122,14 @@ export class ServerSession {
                 this.emit('onOpponentReconnected');
                 break;
             case 'end':
-                this.phase = 'ended';
-                this.detach();
+                if (msg.canRematch) {
+                    // 1本終了。接続はつないだまま、連戦するか選ぶ
+                    this.phase = 'result';
+                    this.myMove = null;
+                } else {
+                    this.phase = 'ended';
+                    this.detach();
+                }
                 this.emit('onEnd', msg);
                 break;
             case 'error':
@@ -178,9 +193,15 @@ export class ServerSession {
     }
 
     // 待機のキャンセル・対戦からの離脱。対戦中なら降参扱い
+    // 連戦を希望する（相手も希望すれば同じキャラで次の1本が 'start' で始まる）
+    requestRematch() {
+        if (this.phase === 'result') this.send({ t: 'rematch' });
+    }
+
     leave() {
         if (this.phase === 'queue') this.send({ t: 'cancel' });
         else if (this.phase === 'playing') this.send({ t: 'forfeit' });
+        else if (this.phase === 'result') this.send({ t: 'leave' });
         this.phase = 'closed';
         clearTimeout(this.reconnectTimer);
         this.detach();

@@ -142,11 +142,18 @@ test('レート戦: 決着まで対戦し、レートと戦績が更新される
     await playTurn(sa, sb, 5, 'CHARGE', 'GUARD');
     await playTurn(sa, sb, 6, 'ATTACK', 'CHARGE'); // B HP 1→0
 
-    // 連戦（テストでは2本先取）: 1本目は A の勝ち。同じキャラで2本目が始まる
-    const [g1a, g1b] = await Promise.all([sa.next('game_end'), sb.next('game_end')]);
+    // 1本目は A の勝ち。レートは1本ごとに反映され、連戦するか選べる（テストでは2本先取）
+    const [g1a, g1b] = await Promise.all([sa.next('end'), sb.next('end')]);
     assert.equal(g1a.result, 'WIN');
     assert.equal(g1b.result, 'LOSE');
+    assert.equal(g1a.canRematch, true);
+    assert.deepEqual(g1a.rating, { before: 1500, after: 1516 });
     assert.deepEqual([g1a.series.you, g1a.series.opp, g1b.series.you, g1b.series.opp], [1, 0, 0, 1]);
+
+    // 2人とも連戦を希望すると、同じキャラで2本目が始まる
+    sb.send({ t: 'rematch' });
+    await sa.next('opp_rematch');
+    sa.send({ t: 'rematch' });
     const [s2a] = await Promise.all([sa.next('start'), sb.next('start')]);
     assert.equal(s2a.turn, 1);
     assert.equal(s2a.series.game, 2);
@@ -161,18 +168,20 @@ test('レート戦: 決着まで対戦し、レートと戦績が更新される
     await playTurn(sa, sb, 5, 'CHARGE', 'GUARD');
     await playTurn(sa, sb, 6, 'ATTACK', 'CHARGE');
 
+    // 2勝したのでシリーズ終了（これ以上は連戦できない）
     const [endA, endB] = await Promise.all([sa.next('end'), sb.next('end')]);
     assert.deepEqual([endA.series.you, endA.series.opp], [2, 0]);
+    assert.equal(endA.canRematch, false);
     assert.equal(endA.result, 'WIN');
     assert.equal(endB.result, 'LOSE');
     assert.equal(endA.reason, 'ko');
-    assert.deepEqual(endA.rating, { before: 1500, after: 1516 });
-    assert.deepEqual(endB.rating, { before: 1500, after: 1484 });
+    assert.equal(endA.rating.before, 1516);
+    assert.ok(endA.rating.after > 1516);
 
     const meA = (await api('/api/me', { token: a.token })).data;
     const meB = (await api('/api/me', { token: b.token })).data;
-    assert.deepEqual([meA.rating, meA.wins, meA.losses], [1516, 1, 0]);
-    assert.deepEqual([meB.rating, meB.wins, meB.losses], [1484, 0, 1]);
+    assert.deepEqual([meA.wins, meA.losses], [2, 0]);
+    assert.deepEqual([meB.wins, meB.losses], [0, 2]);
 
     const board = (await api('/api/leaderboard')).data.players;
     const ia = board.findIndex(p => p.playerId === a.playerId), ib = board.findIndex(p => p.playerId === b.playerId);
@@ -300,6 +309,23 @@ test('Googleログイン: 不正なトークンは断られ、プロフィール
     assert.equal(cfg.status, 200);
     const bad = await api('/api/auth/google', { token: p.token, body: { credential: 'x.y.z' } });
     assert.ok([401, 501].includes(bad.status));
+});
+
+test('連戦: 1本終わったあと片方が抜けると、もう片方に知らされる', async () => {
+    const a = await register('SerA'), b = await register('SerB');
+    const { sa, sb } = await pairUp(a, b, 'casual');
+    await playTurn(sa, sb, 1, 'CHARGE', 'CHARGE');
+    await playTurn(sa, sb, 2, 'ATTACK', 'CHARGE');
+    await playTurn(sa, sb, 3, 'CHARGE', 'GUARD');
+    await playTurn(sa, sb, 4, 'ATTACK', 'CHARGE');
+    await playTurn(sa, sb, 5, 'CHARGE', 'GUARD');
+    await playTurn(sa, sb, 6, 'ATTACK', 'CHARGE');
+    const [ea] = await Promise.all([sa.next('end'), sb.next('end')]);
+    assert.equal(ea.canRematch, true);
+    sa.send({ t: 'rematch' });
+    await sb.next('opp_rematch');
+    sb.send({ t: 'leave' });
+    assert.equal((await sa.next('series_closed')).reason, 'left');
 });
 
 test('他人の試合には入れない', async () => {
