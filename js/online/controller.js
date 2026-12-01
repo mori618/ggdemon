@@ -10,7 +10,7 @@ import { gameState } from '../utils.js';
 import { sound } from '../sounds.js';
 import { setMessage, updateUI, showCommandDetail } from '../ui.js';
 import { setupBattleState, executeTurn, onlineHooks, endOnlineBattle } from '../game.js';
-import { MATCH_MODES, RESULTS, END_REASONS, NAME_MAX_LENGTH } from './protocol.js';
+import { MATCH_MODES, RESULTS, END_REASONS, NAME_MAX_LENGTH, TIMING } from './protocol.js';
 import { getPvpChar } from './pvp.js';
 import { hasServer } from './config.js';
 import { getStoredAccount, getLocalName, fetchProfile, changeName, fetchLeaderboard } from './account.js';
@@ -131,7 +131,7 @@ async function refreshProfile() {
 function stopTurnTimer() {
     clearInterval(st.turnTimer);
     st.turnTimer = null;
-    show('online-timer', false);
+    show('online-timer-wrap', false);
 }
 
 function startTurnTimer(ms) {
@@ -142,13 +142,41 @@ function startTurnTimer(ms) {
     const tick = () => {
         const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
         el.innerText = String(left);
-        el.classList.toggle('text-rose-400', left <= 10);
-        el.classList.toggle('border-rose-500', left <= 10);
+        el.classList.toggle('is-low', left <= 10);
         if (left <= 0) clearInterval(st.turnTimer);
     };
     tick();
-    show('online-timer', true);
+    show('online-timer-wrap', true);
     st.turnTimer = setInterval(tick, 250);
+}
+
+// --- 相手の操作待ち表示（画面中央） ---
+
+const CMD_LOOK = {
+    CHARGE: { icon: 'zap', color: 'text-emerald-400', label: 'チャージ' },
+    ATTACK: { icon: 'sword', color: 'text-rose-400', label: 'アタック' },
+    GUARD: { icon: 'shield', color: 'text-sky-400', label: 'ガード' },
+    SKILL: { icon: 'star', color: 'text-amber-400', label: 'スキル' },
+};
+
+// 自分のコマンドを決めて、相手を待っている間の表示
+function showWaitPanel(move) {
+    const look = CMD_LOOK[move] || { icon: 'check', color: 'text-emerald-400', label: null };
+    $('online-wait-cmd').innerHTML = `<i data-lucide="${look.icon}" class="w-7 h-7 ${look.color}"></i>`;
+    $('online-wait-title').innerText = look.label ? `${look.label}で決定！` : '選択完了';
+    $('online-wait-sub').innerHTML = '相手の選択を待っています<span class="wait-dots"><span>.</span><span>.</span><span>.</span></span>';
+    $('online-wait-panel').firstElementChild.classList.remove('is-opp-ready');
+    show('online-wait-panel', true);
+    if (window.lucide) window.lucide.createIcons();
+}
+
+function hideWaitPanel() {
+    show('online-wait-panel', false);
+}
+
+// 相手が先に決めたことを知らせる（自分はまだ選択中）
+function showOppReady() {
+    setMessage('相手は選択済み！');
 }
 
 function stopSearchTimer() {
@@ -180,6 +208,7 @@ function shutdown() {
     st.peerLeft = false;
     clearTimeout(st.endTimer);
     stopTurnTimer();
+    hideWaitPanel();
     stopSearchTimer();
     setBanner('');
     show('online-result-box', false);
@@ -289,6 +318,7 @@ function startBattle(info) {
     st.oppReady = false;
     st.serverEnd = st.localEnd = null;
     st.peerLeft = false;
+    st.nextDeadline = null;
     clearTimeout(st.endTimer);
     stopSearchTimer();
     setBanner('');
@@ -327,11 +357,14 @@ function startBattle(info) {
 
     sound.playSE('ready');
 
+    hideWaitPanel();
     if (info.committed) {
         st.committed = true;
-        lockCommands('Waiting for opponent...');
+        lockCommands('');
+        showWaitPanel(null); // 再接続時は選んだコマンドが分からないので「選択完了」だけ出す
+        startTurnTimer(info.remainingMs);
     } else {
-        if (info.oppCommitted) { st.oppReady = true; setMessage('Opponent Ready!'); }
+        if (info.oppCommitted) { st.oppReady = true; showOppReady(); }
         startTurnTimer(info.remainingMs ?? info.turnMs);
     }
 }
@@ -344,6 +377,7 @@ function pump() {
     st.committed = false;
     st.oppReady = false;
     stopTurnTimer();
+    hideWaitPanel();
     gameState.selectedCmd = t.you;
     lockCommands(t.auto ? 'TIME UP!' : 'BATTLE!!');
     executeTurn(t.you, t.opp);
@@ -353,11 +387,12 @@ onlineHooks.onTurnReady = () => {
     st.animating = false;
     if (!st.inMatch) return;
     if (st.turnQueue.length > 0) pump();
-    else startTurnTimer(st.info.turnMs);
+    else startTurnTimer(st.nextDeadline ? Math.min(st.info.turnMs, st.nextDeadline - Date.now()) : st.info.turnMs);
 };
 
 onlineHooks.onLocalEnd = (outcome) => {
     st.animating = false;
+    hideWaitPanel();
     st.localEnd = outcome;
     if (st.kind === 'p2p' || st.serverEnd) finalize();
     else st.endTimer = setTimeout(finalize, END_WAIT_MS); // サーバーの確定結果（レート）を待つ
@@ -367,8 +402,9 @@ function submitMove(move) {
     if (!st.inMatch || st.committed || !st.session) return;
     st.committed = true;
     sound.playSE('ready');
-    lockCommands(st.oppReady ? 'BATTLE!!' : 'Waiting for opponent...');
-    stopTurnTimer();
+    lockCommands('');
+    // 残り時間は相手と共通なので、待っている間も表示したままにする
+    if (!st.oppReady) showWaitPanel(move); // 相手がまだなら待ち表示（済みならすぐ結果が届く）
     st.session.submitMove(move);
 }
 
@@ -411,7 +447,9 @@ function finalize() {
     st.inMatch = false;
     st.turnQueue = [];
     stopTurnTimer();
+    hideWaitPanel();
     setBanner('');
+    st.deps.closeForfeitDialog?.(); // 降参を確認している間に決着したら閉じる
     if (gameState.isPaused) st.deps.closePause();
     showResult(title, describe(result, reason), result, rating);
 }
@@ -492,10 +530,12 @@ const handlers = {
 
     onOpponentReady: guard(() => {
         st.oppReady = true;
-        if (st.inMatch && !st.committed && !st.animating) setMessage('Opponent Ready!');
+        if (st.inMatch && !st.committed && !st.animating) showOppReady();
     }),
 
     onTurn: guard((t) => {
+        // サーバーの次ターン締切は「結果確定 + 持ち時間 + 演出猶予」。演出が長引いても表示がずれないよう記録しておく
+        st.nextDeadline = st.info?.turnMs > 0 ? Date.now() + st.info.turnMs + TIMING.ANIM_GRACE_MS : null; // P2Pは時間制限なし
         st.turnQueue.push(t);
         pump();
     }),
@@ -527,6 +567,7 @@ const handlers = {
         if (code === 'illegal_move' && st.inMatch) {
             // 手が受理されなかったので選び直す
             st.committed = false;
+            hideWaitPanel();
             gameState.isProc = false;
             gameState.selectedCmd = null;
             $('command-wrapper').classList.remove('ui-hidden');
@@ -602,6 +643,7 @@ export const online = {
 
     isOnlineMode: () => gameState.gameMode === GAME_MODES.ONLINE,
     inMatch: () => st.inMatch,
+    matchMode: () => st.info?.mode ?? null,
 
     openLobby() {
         sound.playSE('click');

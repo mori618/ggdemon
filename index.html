@@ -327,6 +327,24 @@
         </div>
     </div>
 
+    <!-- Online: 降参の確認ダイアログ -->
+    <div id="forfeit-dialog"
+        class="fixed inset-0 z-[190] overlay-bg flex items-center justify-center hidden opacity-0 transition-opacity duration-200 p-6">
+        <div class="w-full max-w-xs p-7 bg-slate-900 border-4 border-rose-900/60 rounded-[2.5rem] shadow-2xl text-center">
+            <div class="mx-auto mb-3 w-14 h-14 rounded-2xl bg-rose-500/15 border-2 border-rose-500/40 flex items-center justify-center">
+                <i data-lucide="flag" class="w-7 h-7 text-rose-400"></i>
+            </div>
+            <h2 class="text-2xl font-black text-white mb-2">降参しますか？</h2>
+            <p id="forfeit-dialog-note" class="text-slate-400 text-xs font-bold leading-relaxed mb-6">この対戦は負けになります。</p>
+            <div class="flex flex-col gap-3">
+                <button onclick="confirmForfeit()"
+                    class="w-full bg-rose-600 text-white py-3 rounded-2xl font-black text-lg active:scale-95 transition-all">降参する</button>
+                <button onclick="closeForfeitDialog()"
+                    class="w-full bg-slate-800 text-slate-200 py-3 rounded-2xl font-black text-lg active:scale-95 transition-all">対戦を続ける</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Game Header UI -->
     <header class="w-full max-w-2xl mx-auto flex justify-between items-center p-4 z-30 flex-shrink-0">
         <div class="flex flex-col text-white">
@@ -339,9 +357,6 @@
             </div>
         </div>
         <div class="flex gap-2 items-center">
-            <div id="online-timer"
-                class="hidden w-10 h-10 flex items-center justify-center bg-slate-900 border-2 border-slate-700 rounded-xl font-orbitron font-black text-sm text-white"
-                title="残り時間（秒）"></div>
             <button id="sound-btn" onclick="toggleMute()"
                 class="p-2 bg-slate-900 border-2 border-slate-800 rounded-xl transition-all"><i id="mute-icon"
                     data-lucide="volume-x" class="w-5 h-5 text-white"></i></button>
@@ -379,6 +394,19 @@
 
         <div
             class="flex flex-col items-center justify-center z-20 w-1/4 h-full relative text-slate-800 pointer-events-none">
+            <!-- オンライン: 残り時間（画面中央） -->
+            <div id="online-timer-wrap" class="hidden absolute top-2 left-1/2 -translate-x-1/2 flex flex-col items-center z-40">
+                <div id="online-timer" class="online-timer" title="残り時間（秒）">30</div>
+                <span class="text-[8px] font-black font-orbitron text-slate-500 tracking-[0.2em] mt-1">TIME</span>
+            </div>
+            <!-- オンライン: 相手の操作待ち表示 -->
+            <div id="online-wait-panel" class="hidden fixed bottom-[14%] left-1/2 -translate-x-1/2 z-40">
+                <div class="online-wait-card">
+                    <div id="online-wait-cmd" class="online-wait-cmd"></div>
+                    <p id="online-wait-title" class="text-white font-black text-lg whitespace-nowrap">選択完了</p>
+                    <p id="online-wait-sub" class="text-slate-400 font-bold text-xs whitespace-nowrap mt-1">相手の選択を待っています<span class="wait-dots"><span>.</span><span>.</span><span>.</span></span></p>
+                </div>
+            </div>
             <!-- コマンド詳細 -->
             <div id="command-detail-view"
                 class="absolute top-1/2 -translate-y-3/4 w-full flex items-center justify-center z-50"></div>
