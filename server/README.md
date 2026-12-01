@@ -91,7 +91,7 @@ npm run dev            # http://localhost:8787
 * サーバーの通しテスト（2人ぶん接続して実際に対戦する。Node.js 22 以上が必要）: 時間設定を短くしてサーバーを起動してから実行します。
 
     ```bash
-    npx wrangler dev --port 8787 --var TURN_MS:1500 --var ANIM_GRACE_MS:300 --var DISCONNECT_GRACE_MS:1500 --var CONNECT_MS:2000
+    npx wrangler dev --port 8787 --var TURN_MS:1500 --var ANIM_GRACE_MS:300 --var DISCONNECT_GRACE_MS:1500 --var CONNECT_MS:2000 --var "ALLOWED_ORIGINS:*" --var GOOGLE_CLIENT_ID:test-id
     npm run test:e2e
     ```
 
@@ -114,3 +114,13 @@ npm run dev            # http://localhost:8787
 * アカウント作成に回数制限がありません。荒らしが出たら Cloudflare の Rate Limiting ルールを `/api/register` に設定してください。
 * 別の端末へのレート引き継ぎ（ログイン機能）は未実装です。
 * サーバー未設定時のフレンド戦（P2P）は PeerJS の公開サーバーを使うため、回線によってはつながりません。
+
+## Googleログイン
+
+ゲストのまま遊べるほか、Googleでログインしてアカウントを連携できます（別の端末・機種変更後も同じレートで遊べる）。
+
+- `POST /api/auth/google` … Googleの IDトークンを検証し、連携 / ログイン / 新規作成を行う
+- `GET /api/config` … ゲームに Google のクライアントIDを渡す
+- 有効にするには、Google Cloud で OAuth クライアントID（ウェブアプリ）を作り、`wrangler.toml` の `GOOGLE_CLIENT_ID` に設定する
+  - 「承認済みの JavaScript 生成元」にゲームのURL（例: `https://mori618.github.io`）を登録する
+- メールアドレスなどの個人情報は保存しません（GoogleアカウントのIDだけを保存）

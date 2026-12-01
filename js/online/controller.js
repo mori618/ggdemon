@@ -13,7 +13,7 @@ import { setupBattleState, executeTurn, onlineHooks, endOnlineBattle } from '../
 import { MATCH_MODES, RESULTS, END_REASONS, NAME_MAX_LENGTH, TIMING } from './protocol.js';
 import { getPvpChar } from './pvp.js';
 import { hasServer } from './config.js';
-import { getStoredAccount, getLocalName, fetchProfile, changeName, fetchLeaderboard } from './account.js';
+import { getStoredAccount, getLocalName, fetchProfile, changeName, fetchLeaderboard, fetchServerConfig, loginWithGoogle, logout } from './account.js';
 import { ServerSession } from './serverSession.js';
 import { P2PSession, normalizeRoomCode, generateRoomCode } from './p2pSession.js';
 
@@ -106,6 +106,72 @@ function renderProfile() {
         b.classList.toggle('opacity-40', !st.serverOk);
         b.classList.toggle('pointer-events-none', !st.serverOk);
     });
+    renderGoogle();
+}
+
+// --- Googleログイン ---
+
+const GIS_URL = 'https://accounts.google.com/gsi/client';
+let gisLoading = null;
+let googleClientId; // undefined = 未取得, null = サーバーで無効
+
+function loadGis() {
+    if (window.google?.accounts?.id) return Promise.resolve();
+    if (!gisLoading) {
+        gisLoading = new Promise((resolve, reject) => {
+            const el = document.createElement('script');
+            el.src = GIS_URL;
+            el.async = true;
+            el.onload = resolve;
+            el.onerror = () => { gisLoading = null; reject(new Error('gis_load_failed')); };
+            document.head.appendChild(el);
+        });
+    }
+    return gisLoading;
+}
+
+async function onGoogleCredential(resp) {
+    setNotice('');
+    try {
+        const p = await loginWithGoogle(resp.credential);
+        st.profile = p;
+        renderProfile();
+        sound.playSE('ready');
+        const msg = {
+            linked: 'Googleと連携しました。別の端末でもGoogleでログインすれば同じアカウントで遊べます。',
+            login: 'Googleアカウントのデータでログインしました。',
+            created: 'Googleアカウントで新しく登録しました。'
+        }[p.status];
+        if (msg) setNotice(msg);
+    } catch {
+        setNotice('Googleログインに失敗しました。時間をおいてもう一度お試しください。');
+    }
+}
+
+async function renderGoogle() {
+    const p = st.profile;
+    if (!st.serverOk || !p) return show('online-google', false);
+    if (googleClientId === undefined) {
+        try { googleClientId = (await fetchServerConfig()).googleClientId || null; }
+        catch { googleClientId = undefined; return show('online-google', false); }
+    }
+    if (!googleClientId) return show('online-google', false);
+
+    show('online-google', true);
+    show('online-google-linked', !!p.google);
+    show('online-google-guest', !p.google);
+    if (window.lucide) window.lucide.createIcons();
+    if (p.google) return;
+
+    try {
+        await loadGis();
+        window.google.accounts.id.initialize({ client_id: googleClientId, callback: onGoogleCredential, ux_mode: 'popup' });
+        const box = $('online-google-btn');
+        box.innerHTML = '';
+        window.google.accounts.id.renderButton(box, { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', locale: 'ja', width: 260 });
+    } catch {
+        show('online-google', false); // Googleのスクリプトが読み込めない環境
+    }
 }
 
 async function refreshProfile() {
@@ -708,6 +774,14 @@ export const online = {
             $('online-copy-label').innerText = 'コピーしました';
             setTimeout(() => { $('online-copy-label').innerText = 'コードをコピー'; }, 1500);
         } catch { /* クリップボードが使えない環境 */ }
+    },
+
+    logout() {
+        sound.playSE('click');
+        logout();
+        if (window.google?.accounts?.id) window.google.accounts.id.disableAutoSelect();
+        st.profile = null;
+        refreshProfile().then(() => setNotice('ログアウトしました。Googleでログインすると元のアカウントに戻れます。'));
     },
 
     async editName() {

@@ -13,6 +13,7 @@ import { PROTOCOL_VERSION, MATCH_MODES, TIMING, RESULTS, END_REASONS, sanitizeNa
 import { createMatch, resolveTurn, isLegalMove, defaultMove, isPvpCharId, viewFor } from '../../js/online/pvp.js';
 import { findPairs, needsRetry } from '../../js/online/matchmaking.js';
 import { INITIAL_RATING, updateRatings } from '../../js/online/rating.js';
+import { verifyGoogleIdToken } from './google.js';
 import { sha256Hex, randomHex } from '../../js/online/commit.js';
 
 const QUEUE_RETRY_MS = 2000;   // レート差の許容幅が広がるのを待って再判定する間隔
@@ -91,13 +92,64 @@ function getToken(request, url) {
     return url.searchParams.get('token') || '';
 }
 
+const PLAYER_COLS = 'id, name, rating, wins, losses, draws, google_sub';
+
 async function authenticate(request, url, env) {
     const token = getToken(request, url);
     if (!/^[0-9a-f]{64}$/.test(token)) return null;
     const hash = await sha256Hex(token);
-    return env.DB
-        .prepare('SELECT id, name, rating, wins, losses, draws FROM players WHERE token_hash = ?')
-        .bind(hash).first();
+    // 最初に発行したトークン、またはGoogleログインで発行したトークン
+    return (await env.DB.prepare(`SELECT ${PLAYER_COLS} FROM players WHERE token_hash = ?`).bind(hash).first())
+        || env.DB.prepare(`SELECT ${PLAYER_COLS.split(', ').map(c => 'p.' + c).join(', ')} FROM sessions s JOIN players p ON p.id = s.player_id WHERE s.token_hash = ?`)
+            .bind(hash).first();
+}
+
+// 新しいログイン用トークンを発行する
+async function issueSession(env, playerId) {
+    const token = randomHex(32);
+    await env.DB.prepare('INSERT INTO sessions (token_hash, player_id, created_at) VALUES (?, ?, ?)')
+        .bind(await sha256Hex(token), playerId, Date.now()).run();
+    return token;
+}
+
+/**
+ * Googleでログイン / アカウント連携。
+ * - そのGoogleアカウントが連携済み → そのアカウントでログイン（別端末からの引き継ぎ）
+ * - 未連携で、今のゲストアカウントが未連携 → 今のアカウントに連携（レート・戦績はそのまま）
+ * - それ以外 → Googleと連携した新しいアカウントを作る
+ */
+async function googleAuth(request, url, env) {
+    if (!env.GOOGLE_CLIENT_ID) return json(request, env, { error: 'google_disabled' }, 501);
+    const body = await request.json().catch(() => ({}));
+    const payload = await verifyGoogleIdToken(body.credential, env.GOOGLE_CLIENT_ID).catch(() => null);
+    if (!payload) return json(request, env, { error: 'invalid_credential' }, 401);
+    const sub = payload.sub;
+    const current = await authenticate(request, url, env);
+
+    const owner = await env.DB.prepare(`SELECT ${PLAYER_COLS} FROM players WHERE google_sub = ?`).bind(sub).first();
+    if (owner) {
+        if (current && current.id === owner.id) {
+            return json(request, env, { status: 'already', ...(await withRank(env, owner)) });
+        }
+        const token = await issueSession(env, owner.id);
+        return json(request, env, { status: 'login', token, ...(await withRank(env, owner)) });
+    }
+
+    if (current && !current.google_sub) {
+        await env.DB.prepare('UPDATE players SET google_sub = ?, updated_at = ? WHERE id = ?')
+            .bind(sub, Date.now(), current.id).run();
+        return json(request, env, { status: 'linked', ...(await withRank(env, { ...current, google_sub: sub })) });
+    }
+
+    const name = sanitizeName(body.name) || randomGuestName();
+    const id = crypto.randomUUID();
+    const token = randomHex(32);
+    const now = Date.now();
+    await env.DB
+        .prepare('INSERT INTO players (id, token_hash, name, rating, google_sub, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .bind(id, await sha256Hex(token), name, INITIAL_RATING, sub, now, now).run();
+    const created = { id, name, rating: INITIAL_RATING, wins: 0, losses: 0, draws: 0, google_sub: sub };
+    return json(request, env, { status: 'created', token, ...(await withRank(env, created)) });
 }
 
 async function withRank(env, player) {
@@ -109,7 +161,7 @@ async function withRank(env, player) {
             .bind(player.rating).first();
         rank = (row?.n ?? 0) + 1;
     }
-    return { playerId: player.id, name: player.name, rating: player.rating, wins: player.wins, losses: player.losses, draws: player.draws, rank };
+    return { playerId: player.id, name: player.name, rating: player.rating, wins: player.wins, losses: player.losses, draws: player.draws, rank, google: !!player.google_sub };
 }
 
 // ---------------------------------------------------------------------------
@@ -140,7 +192,15 @@ export default {
                     .prepare('INSERT INTO players (id, token_hash, name, rating, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
                     .bind(id, await sha256Hex(token), name, INITIAL_RATING, now, now).run();
                 // トークンはここで一度だけ返す（サーバーにはハッシュしか残さない）
-                return json(request, env, { playerId: id, token, name, rating: INITIAL_RATING, wins: 0, losses: 0, draws: 0, rank: null });
+                return json(request, env, { playerId: id, token, name, rating: INITIAL_RATING, wins: 0, losses: 0, draws: 0, rank: null, google: false });
+            }
+
+            if (path === '/api/auth/google' && request.method === 'POST') {
+                return googleAuth(request, url, env);
+            }
+
+            if (path === '/api/config' && request.method === 'GET') {
+                return json(request, env, { googleClientId: env.GOOGLE_CLIENT_ID || null });
             }
 
             if (path === '/api/me' && request.method === 'GET') {
