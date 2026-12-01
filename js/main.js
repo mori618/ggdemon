@@ -11,7 +11,11 @@ window.onload = () => {
     renderChars(handleCharSelect);
     loadHighStreak();
     syncAudioUI();
-    online.init({ showCharSelect: showOnlineCharSelect, closePause: () => { if (gameState.isPaused) window.togglePause(); } });
+    online.init({
+    showCharSelect: showOnlineCharSelect,
+    closePause: () => { if (gameState.isPaused) window.togglePause(); },
+    closeForfeitDialog: () => setForfeitDialog(false)
+});
 
     if (hasSaveData()) {
         const btn = document.getElementById('continue-btn');

@@ -10,7 +10,7 @@ import { gameState } from '../utils.js';
 import { sound } from '../sounds.js';
 import { setMessage, updateUI, showCommandDetail } from '../ui.js';
 import { setupBattleState, executeTurn, onlineHooks, endOnlineBattle } from '../game.js';
-import { MATCH_MODES, RESULTS, END_REASONS, NAME_MAX_LENGTH } from './protocol.js';
+import { MATCH_MODES, RESULTS, END_REASONS, NAME_MAX_LENGTH, TIMING } from './protocol.js';
 import { getPvpChar } from './pvp.js';
 import { hasServer } from './config.js';
 import { getStoredAccount, getLocalName, fetchProfile, changeName, fetchLeaderboard } from './account.js';
@@ -318,6 +318,7 @@ function startBattle(info) {
     st.oppReady = false;
     st.serverEnd = st.localEnd = null;
     st.peerLeft = false;
+    st.nextDeadline = null;
     clearTimeout(st.endTimer);
     stopSearchTimer();
     setBanner('');
@@ -361,6 +362,7 @@ function startBattle(info) {
         st.committed = true;
         lockCommands('');
         showWaitPanel(null); // 再接続時は選んだコマンドが分からないので「選択完了」だけ出す
+        startTurnTimer(info.remainingMs);
     } else {
         if (info.oppCommitted) { st.oppReady = true; showOppReady(); }
         startTurnTimer(info.remainingMs ?? info.turnMs);
@@ -385,7 +387,7 @@ onlineHooks.onTurnReady = () => {
     st.animating = false;
     if (!st.inMatch) return;
     if (st.turnQueue.length > 0) pump();
-    else startTurnTimer(st.info.turnMs);
+    else startTurnTimer(st.nextDeadline ? Math.min(st.info.turnMs, st.nextDeadline - Date.now()) : st.info.turnMs);
 };
 
 onlineHooks.onLocalEnd = (outcome) => {
@@ -445,7 +447,9 @@ function finalize() {
     st.inMatch = false;
     st.turnQueue = [];
     stopTurnTimer();
+    hideWaitPanel();
     setBanner('');
+    st.deps.closeForfeitDialog?.(); // 降参を確認している間に決着したら閉じる
     if (gameState.isPaused) st.deps.closePause();
     showResult(title, describe(result, reason), result, rating);
 }
@@ -530,6 +534,8 @@ const handlers = {
     }),
 
     onTurn: guard((t) => {
+        // サーバーの次ターン締切は「結果確定 + 持ち時間 + 演出猶予」。演出が長引いても表示がずれないよう記録しておく
+        st.nextDeadline = st.info?.turnMs > 0 ? Date.now() + st.info.turnMs + TIMING.ANIM_GRACE_MS : null; // P2Pは時間制限なし
         st.turnQueue.push(t);
         pump();
     }),
@@ -561,6 +567,7 @@ const handlers = {
         if (code === 'illegal_move' && st.inMatch) {
             // 手が受理されなかったので選び直す
             st.committed = false;
+            hideWaitPanel();
             gameState.isProc = false;
             gameState.selectedCmd = null;
             $('command-wrapper').classList.remove('ui-hidden');
