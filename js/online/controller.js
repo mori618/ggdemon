@@ -216,6 +216,43 @@ function startTurnTimer(ms) {
     st.turnTimer = setInterval(tick, 250);
 }
 
+// --- 連戦（先取制）の星表示 ---
+
+function starsHtml(wins, target) {
+    let html = '';
+    for (let i = 0; i < target; i++) {
+        html += i < wins ? '<span class="series-star is-on">★</span>' : '<span class="series-star">★</span>';
+    }
+    return html;
+}
+
+function renderSeries(series) {
+    const on = !!series;
+    show('player-series-stars', on);
+    show('cpu-series-stars', on);
+    if (!on) return;
+    $('player-series-stars').innerHTML = starsHtml(series.you, series.target);
+    $('cpu-series-stars').innerHTML = starsHtml(series.opp, series.target);
+}
+
+// 1本終わったときのバナー（次の1本が始まるまで表示）
+function showGameBanner(g) {
+    const word = { WIN: 'WIN!', LOSE: 'LOSE', DRAW: 'DRAW' }[g.result] || '';
+    const color = g.result === 'WIN' ? 'text-emerald-400' : g.result === 'LOSE' ? 'text-rose-400' : 'text-white';
+    $('online-game-banner-title').innerText = `GAME ${g.series.game - 1}`;
+    const res = $('online-game-banner-result');
+    res.innerText = word;
+    res.className = `font-orbitron font-black italic text-4xl ${color}`;
+    $('online-game-banner-score').innerHTML =
+        `<span>${starsHtml(g.series.you, g.series.target)}</span><span class="text-slate-500 mx-2 text-sm">${g.series.you} - ${g.series.opp}</span><span>${starsHtml(g.series.opp, g.series.target)}</span>`;
+    renderSeries(g.series);
+    show('online-game-banner', true);
+}
+
+function hideGameBanner() {
+    show('online-game-banner', false);
+}
+
 // --- 相手の操作待ち表示（画面中央） ---
 
 const CMD_LOOK = {
@@ -275,6 +312,9 @@ function shutdown() {
     clearTimeout(st.endTimer);
     stopTurnTimer();
     hideWaitPanel();
+    hideGameBanner();
+    renderSeries(null);
+    st.pendingStart = null;
     stopSearchTimer();
     setBanner('');
     show('online-result-box', false);
@@ -385,6 +425,9 @@ function startBattle(info) {
     st.serverEnd = st.localEnd = null;
     st.peerLeft = false;
     st.nextDeadline = null;
+    st.gameEnd = null;
+    st.pendingStart = null;
+    hideGameBanner();
     clearTimeout(st.endTimer);
     stopSearchTimer();
     setBanner('');
@@ -421,6 +464,7 @@ function startBattle(info) {
     badge.innerText = info.mode === MATCH_MODES.RANKED ? `RATE ${info.opp.rating}`
         : info.mode === MATCH_MODES.CASUAL ? 'RANDOM' : 'FRIEND';
 
+    renderSeries(info.series || null);
     sound.playSE('ready');
 
     hideWaitPanel();
@@ -459,10 +503,21 @@ onlineHooks.onTurnReady = () => {
 onlineHooks.onLocalEnd = (outcome) => {
     st.animating = false;
     hideWaitPanel();
+    if (st.gameEnd) return betweenGames();
     st.localEnd = outcome;
     if (st.kind === 'p2p' || st.serverEnd) finalize();
     else st.endTimer = setTimeout(finalize, END_WAIT_MS); // サーバーの確定結果（レート）を待つ
 };
+
+// 連戦の途中で1本終わった: 結果を見せて、次の1本の開始を待つ
+function betweenGames() {
+    showGameBanner(st.gameEnd);
+    if (st.pendingStart) {
+        const info = st.pendingStart;
+        st.pendingStart = null;
+        setTimeout(() => { if (st.inMatch) startBattle(info); }, 1500);
+    }
+}
 
 function submitMove(move) {
     if (!st.inMatch || st.committed || !st.session) return;
@@ -501,6 +556,8 @@ function finalize() {
     if (st.serverEnd) {
         ({ result, reason, rating } = st.serverEnd);
     } else if (st.localEnd) {
+        // サーバー対戦では、1本の決着がシリーズの決着とは限らないのでサーバーの結果を待つ
+        if (st.kind !== 'p2p') return;
         const w = st.localEnd.winner;
         result = w === -1 ? RESULTS.DRAW : (w === 0 ? RESULTS.WIN : RESULTS.LOSE);
         reason = st.localEnd.reason;
@@ -514,10 +571,14 @@ function finalize() {
     st.turnQueue = [];
     stopTurnTimer();
     hideWaitPanel();
+    hideGameBanner();
+    if (st.serverEnd?.series) renderSeries(st.serverEnd.series);
     setBanner('');
     st.deps.closeForfeitDialog?.(); // 降参を確認している間に決着したら閉じる
     if (gameState.isPaused) st.deps.closePause();
-    showResult(title, describe(result, reason), result, rating);
+    const sr = st.serverEnd?.series;
+    const score = sr && (sr.you + sr.opp) > 0 ? `\n${sr.you} - ${sr.opp}（${sr.target}本先取）` : '';
+    showResult(title, describe(result, reason) + score, result, rating);
 }
 
 function showResult(title, desc, result, rating) {
@@ -591,7 +652,25 @@ const handlers = {
         $('online-search-status').innerText = '相手が見つかりました！';
     }),
 
-    onStart: guard((info) => startBattle(info)),
+    onStart: guard((info) => {
+        // 連戦の次の1本: 前の1本の演出中なら、終わってから始める
+        if (st.inMatch && (st.animating || st.turnQueue.length > 0)) { st.pendingStart = info; return; }
+        if (st.inMatch && st.gameEnd && !$('online-game-banner').classList.contains('hidden')) {
+            return setTimeout(() => { if (st.inMatch) startBattle(info); }, 800);
+        }
+        startBattle(info);
+    }),
+
+    onGameEnd: guard((g) => {
+        st.gameEnd = g;
+        st.series = g.series;
+        // 手元の演出が先に終わっていた（決着待ちの状態）なら、すぐバナーを出す
+        if (st.localEnd && !st.animating) {
+            clearTimeout(st.endTimer);
+            st.localEnd = null;
+            betweenGames();
+        }
+    }),
     onResync: guard((info) => startBattle(info)),
 
     onOpponentReady: guard(() => {

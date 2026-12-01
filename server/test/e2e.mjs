@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 
 const BASE = process.env.SERVER_URL || 'http://localhost:8787';
 const WS_BASE = BASE.replace(/^http/, 'ws');
-const V = 1;
+const V = 2;
 
 async function api(path, { token, body } = {}) {
     const res = await fetch(BASE + path, {
@@ -142,7 +142,27 @@ test('レート戦: 決着まで対戦し、レートと戦績が更新される
     await playTurn(sa, sb, 5, 'CHARGE', 'GUARD');
     await playTurn(sa, sb, 6, 'ATTACK', 'CHARGE'); // B HP 1→0
 
+    // 連戦（テストでは2本先取）: 1本目は A の勝ち。同じキャラで2本目が始まる
+    const [g1a, g1b] = await Promise.all([sa.next('game_end'), sb.next('game_end')]);
+    assert.equal(g1a.result, 'WIN');
+    assert.equal(g1b.result, 'LOSE');
+    assert.deepEqual([g1a.series.you, g1a.series.opp, g1b.series.you, g1b.series.opp], [1, 0, 0, 1]);
+    const [s2a] = await Promise.all([sa.next('start'), sb.next('start')]);
+    assert.equal(s2a.turn, 1);
+    assert.equal(s2a.series.game, 2);
+    assert.equal(s2a.you.charId, 'NORMAL');
+    assert.deepEqual(s2a.state.map(x => x.hp), [3, 3]);
+
+    // 2本目も同じ流れで A が勝つ → シリーズ決着
+    await playTurn(sa, sb, 1, 'CHARGE', 'CHARGE');
+    await playTurn(sa, sb, 2, 'ATTACK', 'CHARGE');
+    await playTurn(sa, sb, 3, 'CHARGE', 'GUARD');
+    await playTurn(sa, sb, 4, 'ATTACK', 'CHARGE');
+    await playTurn(sa, sb, 5, 'CHARGE', 'GUARD');
+    await playTurn(sa, sb, 6, 'ATTACK', 'CHARGE');
+
     const [endA, endB] = await Promise.all([sa.next('end'), sb.next('end')]);
+    assert.deepEqual([endA.series.you, endA.series.opp], [2, 0]);
     assert.equal(endA.result, 'WIN');
     assert.equal(endB.result, 'LOSE');
     assert.equal(endA.reason, 'ko');

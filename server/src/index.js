@@ -9,7 +9,7 @@
  * 判定ロジックはクライアントと同じ js/online/pvp.js を使う。
  */
 import { DurableObject } from 'cloudflare:workers';
-import { PROTOCOL_VERSION, MATCH_MODES, TIMING, RESULTS, END_REASONS, sanitizeName, randomGuestName } from '../../js/online/protocol.js';
+import { PROTOCOL_VERSION, MATCH_MODES, TIMING, RESULTS, END_REASONS, SERIES_WINS, applySeriesGame, newSeries, sanitizeName, randomGuestName } from '../../js/online/protocol.js';
 import { createMatch, resolveTurn, isLegalMove, defaultMove, isPvpCharId, viewFor } from '../../js/online/pvp.js';
 import { findPairs, needsRetry } from '../../js/online/matchmaking.js';
 import { INITIAL_RATING, updateRatings } from '../../js/online/rating.js';
@@ -25,14 +25,16 @@ const FRIEND_CODE_RE = /^[A-Z2-9]{6}$/; // フレンド戦の部屋コード（6
 function timing(env) {
     const pick = key => {
         const v = Number(env[key]);
-        return Number.isFinite(v) && v > 0 ? v : TIMING[key];
+        return Number.isFinite(v) && v > 0 ? v : (key === 'SERIES_WINS' ? SERIES_WINS : TIMING[key]);
     };
     return {
         TURN_MS: pick('TURN_MS'),
         ANIM_GRACE_MS: pick('ANIM_GRACE_MS'),
         CONNECT_MS: pick('CONNECT_MS'),
         DISCONNECT_GRACE_MS: pick('DISCONNECT_GRACE_MS'),
-        MAX_TIMEOUTS: pick('MAX_TIMEOUTS')
+        MAX_TIMEOUTS: pick('MAX_TIMEOUTS'),
+        NEXT_GAME_MS: pick('NEXT_GAME_MS'),
+        SERIES_WINS: pick('SERIES_WINS') // 何本先取か（テストで短くできる）
     };
 }
 
@@ -420,7 +422,8 @@ export class MatchRoom extends DurableObject {
                 mode: body.mode,
                 players: body.players,
                 match: createMatch(body.players.map(p => p.charId)),
-                phase: 'waiting',          // waiting → playing → ended
+                phase: 'waiting',          // waiting → playing ⇄ interval（1本ごとの休憩） → ended
+                series: newSeries(),       // 連戦の勝ち数
                 pending: [null, null],     // 今のターンに受け取った手
                 timeouts: [0, 0],          // 連続時間切れ回数
                 discAt: [null, null],      // 切断した時刻
@@ -502,6 +505,7 @@ export class MatchRoom extends DurableObject {
             t: type,
             matchId: m.id,
             mode: m.mode,
+            series: this.seriesView(m, side),
             turn: m.match.turn,
             turnMs: this.timing.TURN_MS,
             remainingMs: Math.max(0, m.deadline - this.timing.ANIM_GRACE_MS - Date.now()),
@@ -512,6 +516,10 @@ export class MatchRoom extends DurableObject {
             oppCommitted: m.pending[1 - side] !== null,
             last: m.last ? this.turnMessage(m.last, side) : null
         };
+    }
+
+    seriesView(m, side) {
+        return { you: m.series.wins[side], opp: m.series.wins[1 - side], game: m.series.game, target: this.timing.SERIES_WINS };
     }
 
     turnMessage(last, side) {
@@ -528,6 +536,7 @@ export class MatchRoom extends DurableObject {
             result,
             reason: r.reason,
             mode: m.mode,
+            series: this.seriesView(m, side),
             rating: r.ratings ? { before: r.ratings[side].before, after: r.ratings[side].after } : null
         };
     }
@@ -570,7 +579,7 @@ export class MatchRoom extends DurableObject {
         const att = ws.deserializeAttachment();
         if (!att || att.gone) return;
         const m = await this.load();
-        if (!m || m.phase !== 'playing') return;
+        if (!m || (m.phase !== 'playing' && m.phase !== 'interval')) return;
         if (this.isConnected(att.side, ws)) return; // 別の接続が生きている
 
         m.discAt[att.side] = Date.now();
@@ -592,7 +601,18 @@ export class MatchRoom extends DurableObject {
         this.broadcast(side => this.turnMessage(m.last, side));
 
         if (out.outcome) {
-            await this.finish(m, out.outcome.winner, out.outcome.reason);
+            // 1本終了。シリーズが決まっていなければ、休憩をはさんで次の1本へ
+            const { winner, reason } = out.outcome;
+            const seriesWinner = applySeriesGame(m.series, winner, this.timing.SERIES_WINS);
+            if (seriesWinner !== null) return this.finish(m, seriesWinner, reason);
+            m.phase = 'interval';
+            m.deadline = Date.now() + this.timing.ANIM_GRACE_MS + this.timing.NEXT_GAME_MS;
+            for (const side of [0, 1]) {
+                const result = winner === -1 ? RESULTS.DRAW : (winner === side ? RESULTS.WIN : RESULTS.LOSE);
+                this.sendTo(side, { t: 'game_end', result, reason, series: this.seriesView(m, side) });
+            }
+            await this.save(m);
+            await this.schedule(m);
         } else {
             m.deadline = Date.now() + this.timing.TURN_MS + this.timing.ANIM_GRACE_MS;
             await this.save(m);
@@ -618,6 +638,19 @@ export class MatchRoom extends DurableObject {
             return;
         }
         const now = Date.now();
+
+        if (m.phase === 'interval') {
+            if (now < m.deadline) return this.schedule(m);
+            // 次の1本を同じキャラで始める
+            m.match = createMatch(m.players.map(p => p.charId));
+            m.phase = 'playing';
+            m.pending = [null, null];
+            m.last = null;
+            m.deadline = now + this.timing.TURN_MS + this.timing.ANIM_GRACE_MS;
+            this.broadcast(s => this.stateMessage(m, s, 'start'));
+            await this.save(m);
+            return this.schedule(m);
+        }
 
         if (m.phase === 'waiting') {
             if (now < m.deadline) return this.schedule(m);

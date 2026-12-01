@@ -195,3 +195,27 @@ describe('表示名の正規化', () => {
         expect(sanitizeName('a' + String.fromCharCode(10) + 'b')).toBe('ab');
     });
 });
+
+import { applySeriesGame, newSeries, SERIES_WINS, SERIES_MAX_GAMES } from '../js/online/protocol.js';
+
+describe('連戦（先取制）', () => {
+    it('先に規定数勝ったほうがシリーズの勝者', () => {
+        const s = newSeries();
+        for (let i = 0; i < SERIES_WINS - 1; i++) expect(applySeriesGame(s, 0)).toBeNull();
+        expect(applySeriesGame(s, 1)).toBeNull();
+        expect(applySeriesGame(s, 0)).toBe(0);
+        expect(s.wins).toEqual([SERIES_WINS, 1]);
+    });
+
+    it('引き分けは勝ち数に入らず、上限まで続いたら勝ち数で判定', () => {
+        const s = newSeries();
+        expect(applySeriesGame(s, -1)).toBeNull();
+        expect(s.wins).toEqual([0, 0]);
+        expect(s.game).toBe(2);
+        applySeriesGame(s, 1);
+        let r = null;
+        while (r === null) r = applySeriesGame(s, -1);
+        expect(s.game).toBe(SERIES_MAX_GAMES + 1);
+        expect(r).toBe(1);
+    });
+});

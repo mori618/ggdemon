@@ -88,8 +88,14 @@ export class ServerSession {
             case 'start':
                 this.phase = 'playing';
                 this.turn = msg.turn;
+                this.game = msg.series?.game ?? 1;
                 this.myMove = null;
                 this.emit('onStart', msg);
+                break;
+            case 'game_end':
+                // 連戦の1本が終わった（シリーズは続く）。次の1本は 'start' で始まる
+                this.myMove = null;
+                this.emit('onGameEnd', msg);
                 break;
             case 'sync':
                 this.onSync(msg);
@@ -135,10 +141,17 @@ export class ServerSession {
             // 開始の通知を受け取る前に切れていた
             this.phase = 'playing';
             this.turn = msg.turn;
+            this.game = msg.series?.game ?? 1;
             this.emit('onStart', msg);
             return;
         }
-        if (msg.turn === this.turn) {
+        if ((msg.series?.game ?? 1) !== (this.game ?? 1)) {
+            // 切れている間に次の1本が始まっていた → 局面ごと取り直す
+            this.turn = msg.turn;
+            this.game = msg.series?.game ?? 1;
+            this.myMove = null;
+            this.emit('onResync', msg);
+        } else if (msg.turn === this.turn) {
             // 同じターン。送ったはずの手が届いていなければ送り直す
             if (this.myMove && !msg.committed) this.send({ t: 'move', turn: this.turn, move: this.myMove });
             if (msg.oppCommitted) this.emit('onOpponentReady');
