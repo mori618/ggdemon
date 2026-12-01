@@ -10,7 +10,7 @@ compatibility_date = "2025-10-01"
 # 例: "https://ggdemon.pages.dev,https://mori618.github.io"
 ALLOWED_ORIGINS = "https://mori618.github.io,http://localhost:5173"
 # GoogleログインのクライアントID（Google Cloud で発行）。空ならGoogleログインは表示されない
-GOOGLE_CLIENT_ID = ""
+GOOGLE_CLIENT_ID = "1004581390920-9bb0ae82ck4ude6kc3dk4d08g1b0241k.apps.googleusercontent.com"
 
 [[durable_objects.bindings]]
 name = "MATCHMAKER"
