@@ -272,6 +272,16 @@ test('フレンド戦: 同じ部屋コードの相手とだけ組まれ、レー
     assert.equal((await api('/api/me', { token: b.token })).data.rating, 1500);
 });
 
+test('Googleログイン: 不正なトークンは断られ、プロフィールに連携状態が出る', async () => {
+    const p = await register('GoogleT');
+    assert.equal(p.google, false);
+    assert.equal((await api('/api/me', { token: p.token })).data.google, false);
+    const cfg = await api('/api/config');
+    assert.equal(cfg.status, 200);
+    const bad = await api('/api/auth/google', { token: p.token, body: { credential: 'x.y.z' } });
+    assert.ok([401, 501].includes(bad.status));
+});
+
 test('他人の試合には入れない', async () => {
     const a = await register('InA'), b = await register('InB'), x = await register('Outsider');
     const { matchId, sa } = await pairUp(a, b, 'casual');

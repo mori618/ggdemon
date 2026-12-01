@@ -65,6 +65,7 @@ window.onlineJoinRoom = () => online.joinRoom();
 window.onlineCancel = () => online.cancel();
 window.onlineCopyCode = () => online.copyRoomCode();
 window.onlineEditName = () => online.editName();
+window.onlineLogout = () => online.logout();
 window.onlineShowRanking = () => online.showRanking();
 window.onlineBackToLobby = () => online.backToLobby();
 window.onlineAgain = () => online.again();

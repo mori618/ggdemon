@@ -2,6 +2,7 @@
  * プレイヤーのアカウント（登録不要の匿名アカウント）。
  * 初回にサーバーが発行する ID とトークンをこの端末の localStorage に保存する。
  * トークンが本人確認の鍵なので、端末のデータを消すとレートは引き継げない。
+ * Googleログインで連携しておけば、別の端末でも同じアカウントに入り直せる。
  */
 import { SERVER_URL, hasServer } from './config.js';
 import { sanitizeName, randomGuestName } from './protocol.js';
@@ -95,4 +96,26 @@ export async function changeName(raw) {
 
 export async function fetchLeaderboard() {
     return (await api('/api/leaderboard')).players;
+}
+
+// サーバーの設定（GoogleログインのクライアントID）
+export async function fetchServerConfig() {
+    return api('/api/config');
+}
+
+/**
+ * Googleでログイン / 今のアカウントに連携する。
+ * 戻り値: プロフィール + status（'linked' | 'login' | 'created' | 'already'）
+ */
+export async function loginWithGoogle(credential) {
+    const account = getStoredAccount();
+    const p = await api('/api/auth/google', { token: account?.token, body: { credential, name: getLocalName() } });
+    if (p.token) write(ACCOUNT_KEY, JSON.stringify({ playerId: p.playerId, token: p.token }));
+    write(NAME_KEY, p.name);
+    return p;
+}
+
+// この端末からログアウトする（次にロビーを開くと新しいゲストになる）
+export function logout() {
+    try { localStorage.removeItem(ACCOUNT_KEY); } catch { /* 保存できない環境 */ }
 }
