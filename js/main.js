@@ -170,8 +170,43 @@ window.rematchGame = () => {
     setupBattleState();
 };
 
+// --- 降参の確認ダイアログ ---
+function setForfeitDialog(open) {
+    const el = document.getElementById('forfeit-dialog');
+    if (open) {
+        el.classList.remove('hidden');
+        setTimeout(() => el.classList.add('opacity-100'), 10);
+    } else {
+        el.classList.remove('opacity-100');
+        setTimeout(() => el.classList.add('hidden'), 200);
+    }
+}
+
+window.openForfeitDialog = () => {
+    sound.playSE('click');
+    const mode = online.matchMode();
+    document.getElementById('forfeit-dialog-note').innerText = mode === 'ranked'
+        ? 'この対戦は負けになり、レートが下がります。'
+        : 'この対戦は負けになります。';
+    setForfeitDialog(true);
+};
+
+window.closeForfeitDialog = () => {
+    sound.playSE('click');
+    setForfeitDialog(false);
+};
+
+window.confirmForfeit = () => {
+    setForfeitDialog(false);
+    leaveToTitle();
+};
+
 window.restartApp = () => {
-    if (online.inMatch() && !window.confirm('対戦中です。降参してタイトルに戻りますか？')) return;
+    if (online.inMatch()) return window.openForfeitDialog();
+    leaveToTitle();
+};
+
+function leaveToTitle() {
     online.shutdown();
     document.getElementById('result-overlay').classList.add('hidden');
     document.getElementById('result-overlay').classList.remove('opacity-100');
@@ -179,7 +214,7 @@ window.restartApp = () => {
     document.getElementById('pause-overlay').classList.add('hidden');
     document.getElementById('title-screen').classList.remove('hidden');
     gameState.isPaused = false;
-};
+}
 
 window.retryTower = () => {
     sound.playSE('click');
