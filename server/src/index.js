@@ -9,7 +9,7 @@
  * 判定ロジックはクライアントと同じ js/online/pvp.js を使う。
  */
 import { DurableObject } from 'cloudflare:workers';
-import { PROTOCOL_VERSION, MATCH_MODES, TIMING, RESULTS, END_REASONS, sanitizeName, randomGuestName } from '../../js/online/protocol.js';
+import { PROTOCOL_VERSION, MATCH_MODES, TIMING, RESULTS, END_REASONS, SERIES_WINS, applySeriesGame, newSeries, sanitizeName, randomGuestName } from '../../js/online/protocol.js';
 import { createMatch, resolveTurn, isLegalMove, defaultMove, isPvpCharId, viewFor } from '../../js/online/pvp.js';
 import { findPairs, needsRetry } from '../../js/online/matchmaking.js';
 import { INITIAL_RATING, updateRatings } from '../../js/online/rating.js';
@@ -25,14 +25,16 @@ const FRIEND_CODE_RE = /^[A-Z2-9]{6}$/; // フレンド戦の部屋コード（6
 function timing(env) {
     const pick = key => {
         const v = Number(env[key]);
-        return Number.isFinite(v) && v > 0 ? v : TIMING[key];
+        return Number.isFinite(v) && v > 0 ? v : (key === 'SERIES_WINS' ? SERIES_WINS : TIMING[key]);
     };
     return {
         TURN_MS: pick('TURN_MS'),
         ANIM_GRACE_MS: pick('ANIM_GRACE_MS'),
         CONNECT_MS: pick('CONNECT_MS'),
         DISCONNECT_GRACE_MS: pick('DISCONNECT_GRACE_MS'),
-        MAX_TIMEOUTS: pick('MAX_TIMEOUTS')
+        MAX_TIMEOUTS: pick('MAX_TIMEOUTS'),
+        REMATCH_WAIT_MS: pick('REMATCH_WAIT_MS'),
+        SERIES_WINS: pick('SERIES_WINS') // 何本先取か（テストで短くできる）
     };
 }
 
@@ -420,7 +422,10 @@ export class MatchRoom extends DurableObject {
                 mode: body.mode,
                 players: body.players,
                 match: createMatch(body.players.map(p => p.charId)),
-                phase: 'waiting',          // waiting → playing → ended
+                phase: 'waiting',          // waiting → playing ⇄ interval（1本終了後、連戦するか選ぶ間） → ended
+                votes: [false, false],     // 連戦の希望
+                recorded: 0,               // 記録した試合数
+                series: newSeries(),       // 連戦の勝ち数
                 pending: [null, null],     // 今のターンに受け取った手
                 timeouts: [0, 0],          // 連続時間切れ回数
                 discAt: [null, null],      // 切断した時刻
@@ -502,6 +507,7 @@ export class MatchRoom extends DurableObject {
             t: type,
             matchId: m.id,
             mode: m.mode,
+            series: this.seriesView(m, side),
             turn: m.match.turn,
             turnMs: this.timing.TURN_MS,
             remainingMs: Math.max(0, m.deadline - this.timing.ANIM_GRACE_MS - Date.now()),
@@ -512,6 +518,10 @@ export class MatchRoom extends DurableObject {
             oppCommitted: m.pending[1 - side] !== null,
             last: m.last ? this.turnMessage(m.last, side) : null
         };
+    }
+
+    seriesView(m, side) {
+        return { you: m.series.wins[side], opp: m.series.wins[1 - side], game: m.series.game, target: this.timing.SERIES_WINS };
     }
 
     turnMessage(last, side) {
@@ -528,6 +538,8 @@ export class MatchRoom extends DurableObject {
             result,
             reason: r.reason,
             mode: m.mode,
+            series: this.seriesView(m, side),
+            canRematch: m.phase === 'interval', // 2人とも希望すれば同じキャラで次の1本
             rating: r.ratings ? { before: r.ratings[side].before, after: r.ratings[side].after } : null
         };
     }
@@ -542,8 +554,22 @@ export class MatchRoom extends DurableObject {
         if (!msg || typeof msg.t !== 'string') return;
 
         const m = await this.load();
-        if (!m || m.phase !== 'playing') return;
+        if (!m) return;
         const side = att.side;
+
+        if (m.phase === 'interval') {
+            if (msg.t === 'rematch') {
+                if (m.votes[side]) return;
+                m.votes[side] = true;
+                if (m.votes[1 - side]) return this.startNextGame(m);
+                this.sendTo(1 - side, { t: 'opp_rematch' });
+                await this.save(m);
+            } else if (msg.t === 'leave' || msg.t === 'forfeit') {
+                await this.closeSeries(m, side, 'left');
+            }
+            return;
+        }
+        if (m.phase !== 'playing') return;
 
         if (msg.t === 'move') {
             // 古いターン宛て・二重送信は無視
@@ -570,7 +596,13 @@ export class MatchRoom extends DurableObject {
         const att = ws.deserializeAttachment();
         if (!att || att.gone) return;
         const m = await this.load();
-        if (!m || m.phase !== 'playing') return;
+        if (!m) return;
+        if (m.phase === 'interval') {
+            // 結果画面で閉じた = 抜けた
+            if (!this.isConnected(att.side, ws)) await this.closeSeries(m, att.side, 'left');
+            return;
+        }
+        if (m.phase !== 'playing') return;
         if (this.isConnected(att.side, ws)) return; // 別の接続が生きている
 
         m.discAt[att.side] = Date.now();
@@ -592,7 +624,7 @@ export class MatchRoom extends DurableObject {
         this.broadcast(side => this.turnMessage(m.last, side));
 
         if (out.outcome) {
-            await this.finish(m, out.outcome.winner, out.outcome.reason);
+            await this.endGame(m, out.outcome.winner, out.outcome.reason);
         } else {
             m.deadline = Date.now() + this.timing.TURN_MS + this.timing.ANIM_GRACE_MS;
             await this.save(m);
@@ -618,6 +650,12 @@ export class MatchRoom extends DurableObject {
             return;
         }
         const now = Date.now();
+
+        if (m.phase === 'interval') {
+            if (now < m.deadline) return this.schedule(m);
+            // 連戦するか決まらないまま時間切れ → ここで解散
+            return this.closeSeries(m, null, 'timeout');
+        }
 
         if (m.phase === 'waiting') {
             if (now < m.deadline) return this.schedule(m);
@@ -650,6 +688,66 @@ export class MatchRoom extends DurableObject {
         }
 
         return this.schedule(m);
+    }
+
+    /**
+     * 盤面で1本の決着がついた。レートは1本ごとに反映する。
+     * どちらかが規定数勝っていればシリーズ終了、そうでなければ連戦するか選ぶ時間に入る
+     */
+    async endGame(m, winner, reason) {
+        const seriesOver = applySeriesGame(m.series, winner, this.timing.SERIES_WINS) !== null;
+        if (seriesOver) return this.finish(m, winner, reason);
+
+        m.phase = 'interval';
+        m.votes = [false, false];
+        m.result = { winner, reason, ratings: null };
+        m.deadline = Date.now() + this.timing.ANIM_GRACE_MS + this.timing.REMATCH_WAIT_MS;
+        await this.save(m);
+        try {
+            m.result.ratings = await this.record(m, winner, reason);
+        } catch (err) {
+            console.error('failed to record match', err);
+        }
+        // 記録を待つ間に状態が変わっていたら（誰かが抜けた等）そちらに任せる
+        const latest = await this.load();
+        if (!latest || latest.phase !== 'interval') return;
+        latest.result = m.result;
+        latest.recorded = m.recorded;
+        await this.save(latest);
+        for (const side of [0, 1]) this.sendTo(side, this.endMessage(latest, side));
+        await this.schedule(latest);
+    }
+
+    // 2人とも連戦を希望した → 同じキャラで次の1本
+    async startNextGame(m) {
+        m.match = createMatch(m.players.map(p => p.charId));
+        m.phase = 'playing';
+        m.votes = [false, false];
+        m.pending = [null, null];
+        m.timeouts = [0, 0];
+        m.discAt = [null, null];
+        m.last = null;
+        m.result = null;
+        m.deadline = Date.now() + this.timing.TURN_MS + this.timing.ANIM_GRACE_MS;
+        this.broadcast(s => this.stateMessage(m, s, 'start'));
+        await this.save(m);
+        await this.schedule(m);
+    }
+
+    // 連戦を終える（誰かが抜けた / 時間切れ）。1本ごとの結果は記録済みなので、通知して部屋を閉じる
+    async closeSeries(m, leaver, reason) {
+        if (m.phase !== 'interval') return;
+        m.phase = 'ended';
+        await this.save(m);
+        for (const side of [0, 1]) {
+            const msg = { t: 'series_closed', reason: side === leaver ? 'self' : reason };
+            for (const ws of this.sockets(side)) {
+                send(ws, msg);
+                ws.serializeAttachment({ side, gone: true });
+                closeQuietly(ws, 1000, 'ended');
+            }
+        }
+        await this.ctx.storage.setAlarm(Date.now() + CLEANUP_MS);
     }
 
     /**
@@ -689,11 +787,14 @@ export class MatchRoom extends DurableObject {
         const now = Date.now();
         const rated = m.mode === MATCH_MODES.RANKED;
         const turns = m.last ? m.last.turn : 0;
+        // 連戦では1本ごとに記録する（2本目以降は ID に番号を付ける）
+        m.recorded = (m.recorded || 0) + 1;
+        const matchId = m.recorded === 1 ? m.id : `${m.id}-${m.recorded}`;
 
         if (!rated) {
             await db.prepare(
                 'INSERT INTO matches (id, mode, p1, p2, char1, char2, winner, reason, turns, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-            ).bind(m.id, m.mode, p1.id, p2.id, p1.charId, p2.charId, winner, reason, turns, now).run();
+            ).bind(matchId, m.mode, p1.id, p2.id, p1.charId, p2.charId, winner, reason, turns, now).run();
             return null;
         }
 
@@ -711,7 +812,7 @@ export class MatchRoom extends DurableObject {
             db.prepare(upd).bind(after[1], ...flags(1), now, p2.id),
             db.prepare(
                 'INSERT INTO matches (id, mode, p1, p2, char1, char2, winner, reason, turns, r1_before, r1_after, r2_before, r2_after, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-            ).bind(m.id, m.mode, p1.id, p2.id, p1.charId, p2.charId, winner, reason, turns, before[0], after[0], before[1], after[1], now)
+            ).bind(matchId, m.mode, p1.id, p2.id, p1.charId, p2.charId, winner, reason, turns, before[0], after[0], before[1], after[1], now)
         ]);
 
         return [0, 1].map(i => ({ before: before[i], after: after[i] }));

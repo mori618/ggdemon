@@ -216,6 +216,25 @@ function startTurnTimer(ms) {
     st.turnTimer = setInterval(tick, 250);
 }
 
+// --- 連戦（先取制）の星表示 ---
+
+function starsHtml(wins, target) {
+    let html = '';
+    for (let i = 0; i < target; i++) {
+        html += i < wins ? '<span class="series-star is-on">★</span>' : '<span class="series-star">★</span>';
+    }
+    return html;
+}
+
+function renderSeries(series) {
+    const on = !!series;
+    show('player-series-stars', on);
+    show('cpu-series-stars', on);
+    if (!on) return;
+    $('player-series-stars').innerHTML = starsHtml(series.you, series.target);
+    $('cpu-series-stars').innerHTML = starsHtml(series.opp, series.target);
+}
+
 // --- 相手の操作待ち表示（画面中央） ---
 
 const CMD_LOOK = {
@@ -275,6 +294,7 @@ function shutdown() {
     clearTimeout(st.endTimer);
     stopTurnTimer();
     hideWaitPanel();
+    renderSeries(null);
     stopSearchTimer();
     setBanner('');
     show('online-result-box', false);
@@ -421,6 +441,7 @@ function startBattle(info) {
     badge.innerText = info.mode === MATCH_MODES.RANKED ? `RATE ${info.opp.rating}`
         : info.mode === MATCH_MODES.CASUAL ? 'RANDOM' : 'FRIEND';
 
+    renderSeries(info.series || null);
     sound.playSE('ready');
 
     hideWaitPanel();
@@ -501,6 +522,8 @@ function finalize() {
     if (st.serverEnd) {
         ({ result, reason, rating } = st.serverEnd);
     } else if (st.localEnd) {
+        // サーバー対戦では、1本の決着がシリーズの決着とは限らないのでサーバーの結果を待つ
+        if (st.kind !== 'p2p') return;
         const w = st.localEnd.winner;
         result = w === -1 ? RESULTS.DRAW : (w === 0 ? RESULTS.WIN : RESULTS.LOSE);
         reason = st.localEnd.reason;
@@ -514,10 +537,13 @@ function finalize() {
     st.turnQueue = [];
     stopTurnTimer();
     hideWaitPanel();
+    if (st.serverEnd?.series) renderSeries(st.serverEnd.series);
     setBanner('');
     st.deps.closeForfeitDialog?.(); // 降参を確認している間に決着したら閉じる
     if (gameState.isPaused) st.deps.closePause();
-    showResult(title, describe(result, reason), result, rating);
+    const sr = st.serverEnd?.series;
+    const score = sr && (sr.you + sr.opp) > 0 ? `\n${sr.you} - ${sr.opp}（${sr.target}本先取）` : '';
+    showResult(title, describe(result, reason) + score, result, rating);
 }
 
 function showResult(title, desc, result, rating) {
@@ -559,8 +585,22 @@ function showResult(title, desc, result, rating) {
         show('btn-online-again', !gone);
         if (gone) setResultNote(messageFor('peer_left'));
     } else {
-        again.innerText = st.mode === MATCH_MODES.FRIEND ? '同じ部屋で再戦' : 'もう一度マッチング';
-        show('btn-online-again', true);
+        const sr = st.serverEnd?.series;
+        st.canRematch = !!st.serverEnd?.canRematch;
+        if (st.canRematch) {
+            // 連戦: 2人とも押すと同じキャラで次の1本
+            again.innerText = `連戦する（${sr.you} - ${sr.opp}）`;
+            show('btn-online-again', true);
+            setResultNote(`${sr.target}本先取まで連戦できます。抜ける場合はタイトルへ戻ってください`);
+        } else if (sr && (sr.you >= sr.target || sr.opp >= sr.target)) {
+            // シリーズ決着: この相手とはいったん連戦できない
+            setResultNote(`${sr.target}本先取で決着！この相手との連戦はここまでです`);
+            again.innerText = 'ほかの相手を探す';
+            show('btn-online-again', st.mode !== MATCH_MODES.FRIEND);
+        } else {
+            again.innerText = st.mode === MATCH_MODES.FRIEND ? '同じ部屋で再戦' : 'もう一度マッチング';
+            show('btn-online-again', true);
+        }
     }
 
     const ov = $('result-overlay');
@@ -673,7 +713,19 @@ const handlers = {
         st.deps.showCharSelect();
     }),
 
-    onRematchRequested: guard(() => setResultNote('相手が再戦を希望しています')),
+    onRematchRequested: guard(() => setResultNote(st.kind === 'p2p' ? '相手が再戦を希望しています' : '相手は連戦を希望しています！')),
+
+    onSeriesClosed: guard((reason) => {
+        st.canRematch = false;
+        st.session = null;
+        if (reason === 'self') return;
+        setResultNote({ timeout: '時間切れで連戦を終了しました', disconnected: '接続が切れたため連戦を終了しました' }[reason] || '相手が抜けました');
+        const again = $('btn-online-again');
+        again.disabled = false;
+        again.classList.remove('opacity-50');
+        again.innerText = st.mode === MATCH_MODES.FRIEND ? '同じ部屋で再戦' : 'もう一度マッチング';
+        show('btn-online-again', true);
+    }),
 
     onPeerLeft: guard(() => {
         st.peerLeft = true;
@@ -861,6 +913,15 @@ export const online = {
         sound.playSE('click');
         if (st.kind === 'p2p') {
             if (!st.session || st.session.closed) return;
+            const again = $('btn-online-again');
+            again.disabled = true;
+            again.classList.add('opacity-50');
+            again.innerText = '相手の返事を待っています…';
+            st.session.requestRematch();
+            return;
+        }
+        // 連戦: 相手の返事を待つ
+        if (st.canRematch && st.session) {
             const again = $('btn-online-again');
             again.disabled = true;
             again.classList.add('opacity-50');

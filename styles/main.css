@@ -811,3 +811,8 @@ body {
 .wait-dots span:nth-child(2) { animation-delay: .2s; }
 .wait-dots span:nth-child(3) { animation-delay: .4s; }
 @keyframes waitDot { 30%, 70% { opacity: 1; } }
+
+/* --- オンライン対戦: 連戦の星 --- */
+.series-stars { display: flex; gap: 2px; justify-content: center; }
+.series-star { font-size: 1rem; line-height: 1; color: #334155; }
+.series-star.is-on { color: #fbbf24; text-shadow: 0 0 8px rgba(251, 191, 36, .6); }

@@ -91,7 +91,7 @@ npm run dev            # http://localhost:8787
 * サーバーの通しテスト（2人ぶん接続して実際に対戦する。Node.js 22 以上が必要）: 時間設定を短くしてサーバーを起動してから実行します。
 
     ```bash
-    npx wrangler dev --port 8787 --var TURN_MS:1500 --var ANIM_GRACE_MS:300 --var DISCONNECT_GRACE_MS:1500 --var CONNECT_MS:2000 --var "ALLOWED_ORIGINS:*" --var GOOGLE_CLIENT_ID:test-id
+    npx wrangler dev --port 8787 --var TURN_MS:1500 --var ANIM_GRACE_MS:300 --var DISCONNECT_GRACE_MS:1500 --var CONNECT_MS:2000 --var "ALLOWED_ORIGINS:*" --var GOOGLE_CLIENT_ID:test-id --var SERIES_WINS:2
     npm run test:e2e
     ```
 

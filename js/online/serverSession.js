@@ -80,6 +80,11 @@ export class ServerSession {
             if (this.ws !== ws) return;
             this.stopPing();
             if (this.phase === 'joining' || this.phase === 'playing') this.scheduleReconnect();
+            else if (this.phase === 'result') {
+                // 結果画面で切れた → サーバー側でも連戦は終了扱いになる
+                this.phase = 'closed';
+                this.emit('onSeriesClosed', 'disconnected');
+            }
         };
     }
 
@@ -88,8 +93,18 @@ export class ServerSession {
             case 'start':
                 this.phase = 'playing';
                 this.turn = msg.turn;
+                this.game = msg.series?.game ?? 1;
                 this.myMove = null;
                 this.emit('onStart', msg);
+                break;
+            case 'opp_rematch':
+                this.emit('onRematchRequested');
+                break;
+            case 'series_closed':
+                // 連戦の受付が終わった（誰かが抜けた / 時間切れ）
+                this.phase = 'closed';
+                this.detach();
+                this.emit('onSeriesClosed', msg.reason);
                 break;
             case 'sync':
                 this.onSync(msg);
@@ -107,8 +122,14 @@ export class ServerSession {
                 this.emit('onOpponentReconnected');
                 break;
             case 'end':
-                this.phase = 'ended';
-                this.detach();
+                if (msg.canRematch) {
+                    // 1本終了。接続はつないだまま、連戦するか選ぶ
+                    this.phase = 'result';
+                    this.myMove = null;
+                } else {
+                    this.phase = 'ended';
+                    this.detach();
+                }
                 this.emit('onEnd', msg);
                 break;
             case 'error':
@@ -135,10 +156,17 @@ export class ServerSession {
             // 開始の通知を受け取る前に切れていた
             this.phase = 'playing';
             this.turn = msg.turn;
+            this.game = msg.series?.game ?? 1;
             this.emit('onStart', msg);
             return;
         }
-        if (msg.turn === this.turn) {
+        if ((msg.series?.game ?? 1) !== (this.game ?? 1)) {
+            // 切れている間に次の1本が始まっていた → 局面ごと取り直す
+            this.turn = msg.turn;
+            this.game = msg.series?.game ?? 1;
+            this.myMove = null;
+            this.emit('onResync', msg);
+        } else if (msg.turn === this.turn) {
             // 同じターン。送ったはずの手が届いていなければ送り直す
             if (this.myMove && !msg.committed) this.send({ t: 'move', turn: this.turn, move: this.myMove });
             if (msg.oppCommitted) this.emit('onOpponentReady');
@@ -165,9 +193,15 @@ export class ServerSession {
     }
 
     // 待機のキャンセル・対戦からの離脱。対戦中なら降参扱い
+    // 連戦を希望する（相手も希望すれば同じキャラで次の1本が 'start' で始まる）
+    requestRematch() {
+        if (this.phase === 'result') this.send({ t: 'rematch' });
+    }
+
     leave() {
         if (this.phase === 'queue') this.send({ t: 'cancel' });
         else if (this.phase === 'playing') this.send({ t: 'forfeit' });
+        else if (this.phase === 'result') this.send({ t: 'leave' });
         this.phase = 'closed';
         clearTimeout(this.reconnectTimer);
         this.detach();
