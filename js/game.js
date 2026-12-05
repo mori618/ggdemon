@@ -1,5 +1,5 @@
 import { CHARACTERS, ENEMY_TRAITS, BOSS_CHARACTERS, SKILLS, ITEM_EFFECTS, TREASURE_MONSTER, GAME_MODES, PASSIVE_SKILLS, RISK_MAPPING, BOSS_INTERVAL } from './constants.js';
-import { charIconHtml } from './charIcon.js';
+import { charIconHtml, jumboBattleHtml, jumboBodyCount } from './charIcon.js';
 import { gameState, saveHighStreak, saveGameState, clearGameState } from './utils.js';
 import { sound } from './sounds.js';
 import { setMessage, updateUI, initEnergy, showPassiveAlert, showDamageNumber, showActionAnim } from './ui.js';
@@ -178,7 +178,9 @@ export function setupBattleState() {
         playerIconHtml += `<div class="absolute -top-2 -left-2 bg-emerald-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-black text-sm border-4 border-slate-900 z-10 shadow-lg">${gameState.lives}</div>`;
     }
     document.getElementById('player-icon-container').innerHTML = playerIconHtml;
-    document.getElementById('cpu-icon-container').innerHTML = charIconHtml(gameState.cpu, 'w-24 h-24 md:w-32 md:h-32', { lucideClass: isBoss ? 'text-purple-500' : 'text-rose-500/50' });
+    document.getElementById('cpu-icon-container').innerHTML = gameState.cpu.jumbo
+        ? jumboBattleHtml(jumboBodyCount(gameState.cEnergy, gameState.cpu.winE))
+        : charIconHtml(gameState.cpu, 'w-24 h-24 md:w-32 md:h-32', { lucideClass: isBoss ? 'text-purple-500' : 'text-rose-500/50' });
 
     initEnergy();
     updateUI();
@@ -2219,7 +2221,9 @@ export function resumeGame() {
         document.getElementById('player-icon-container').innerHTML = playerIconHtml;
         
         const isBoss = !!(gameState.gameMode === 'tower' && gameState.currentBattle && gameState.currentBattle.isBoss);
-        document.getElementById('cpu-icon-container').innerHTML = charIconHtml(gameState.cpu, 'w-24 h-24 md:w-32 md:h-32', { lucideClass: isBoss ? 'text-purple-500' : 'text-rose-500/50' });
+        document.getElementById('cpu-icon-container').innerHTML = gameState.cpu.jumbo
+        ? jumboBattleHtml(jumboBodyCount(gameState.cEnergy, gameState.cpu.winE))
+        : charIconHtml(gameState.cpu, 'w-24 h-24 md:w-32 md:h-32', { lucideClass: isBoss ? 'text-purple-500' : 'text-rose-500/50' });
 
         initEnergy();
         updateUI();

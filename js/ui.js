@@ -1,5 +1,5 @@
 import { EFFECT_ICONS, CHARACTERS } from './constants.js';
-import { charIconHtml } from './charIcon.js';
+import { charIconHtml, jumboBattleHtml, jumboBodyCount } from './charIcon.js';
 import { sound } from './sounds.js';
 import { gameState } from './utils.js';
 
@@ -133,6 +133,15 @@ export function updateUI() {
         const nameLabel = document.getElementById('player-name-label');
         if (nameLabel) nameLabel.innerText = player.name;
         if (window.lucide) window.lucide.createIcons();
+    }
+
+    // ジャンボたい焼き（ボス）はエネルギーが溜まるほど胴が伸びる
+    if (cpu.jumbo) {
+        const cic = document.getElementById('cpu-icon-container');
+        const cur = cic && cic.querySelector('.jumbo-taiyaki');
+        const n = jumboBodyCount(cEnergy, cpu.winE);
+        const prev = cur ? Number(cur.dataset.body) : n;
+        if (cic && (!cur || prev !== n)) cic.innerHTML = jumboBattleHtml(n, prev);
     }
 
     document.getElementById('player-hp-bar').style.width = `${(pHP / player.hp) * 100}%`;
