@@ -1,13 +1,13 @@
 export const CHARACTERS = [
-    { id: 'NORMAL', name: 'Normal', hp: 3, atk: 1, winE: 5, chgE: 1, grdC: 0, atkC: 1, chgC: 0, startE: 0, icon: 'user', tagline: 'ノーマルタイプ' },
-    { id: 'STRIKER', name: 'Striker', hp: 2, atk: 3, winE: 6, chgE: 1, grdC: 0, atkC: 2, chgC: 0, startE: 1, icon: 'zap', tagline: '猛撃の処刑人' },
-    { id: 'TACTICIAN', name: 'Tactician', hp: 3, atk: 1, winE: 12, chgE: 2, grdC: 1, atkC: 1, chgC: 0, startE: 3, icon: 'brain', tagline: '技巧派軍師' },
-    { id: 'TANK', name: 'Tank', hp: 5, atk: 1, winE: 8, chgE: 1, grdC: 0, atkC: 1, chgC: 0, startE: 0, icon: 'shield', tagline: '鉄壁の守護者' },
-    { id: 'ASSASSIN', name: 'Assassin', hp: 2, atk: 1, winE: 4, chgE: 1, grdC: 0, atkC: 1, chgC: 0, startE: 0, icon: 'target', tagline: '電光石火の暗殺者' },
-    { id: 'BERSERKER', name: 'Berserker', hp: 1, atk: 6, winE: 10, chgE: 1, grdC: 0, atkC: 4, chgC: 0, startE: 2, icon: 'flame', tagline: '全てを破壊する矛' },
-    { id: 'SAGE', name: 'Sage', hp: 2, atk: 1, winE: 15, chgE: 3, grdC: 1, atkC: 2, chgC: 0, startE: 3, icon: 'wand-2', tagline: '身軽な魔導師' },
-    { id: 'REVENGER', name: 'Revenger', hp: 3, atk: 2, winE: 7, chgE: 1, grdC: 0, atkC: 1, chgC: 0, startE: 0, icon: 'swords', tagline: '相殺を制するカウンター' },
-    { id: 'OVERDRIVE', name: 'Overdrive', hp: 2, atk: 2, winE: 10, chgE: 1, grdC: 1, atkC: 3, chgC: 0, startE: 6, icon: 'battery-charging', tagline: 'オーバークロック' }
+    { id: 'NORMAL', name: 'Normal', hp: 3, atk: 1, winE: 5, chgE: 1, grdC: 0, atkC: 1, chgC: 0, startE: 0, icon: 'user', img: 1, tagline: 'ノーマルタイプ' },
+    { id: 'STRIKER', name: 'Striker', hp: 2, atk: 3, winE: 6, chgE: 1, grdC: 0, atkC: 2, chgC: 0, startE: 1, icon: 'zap', img: 6, tagline: '猛撃の処刑人' },
+    { id: 'TACTICIAN', name: 'Tactician', hp: 3, atk: 1, winE: 12, chgE: 2, grdC: 1, atkC: 1, chgC: 0, startE: 3, icon: 'brain', img: 30, tagline: '技巧派軍師' },
+    { id: 'TANK', name: 'Tank', hp: 5, atk: 1, winE: 8, chgE: 1, grdC: 0, atkC: 1, chgC: 0, startE: 0, icon: 'shield', img: 36, tagline: '鉄壁の守護者' },
+    { id: 'ASSASSIN', name: 'Assassin', hp: 2, atk: 1, winE: 4, chgE: 1, grdC: 0, atkC: 1, chgC: 0, startE: 0, icon: 'target', img: 34, tagline: '電光石火の暗殺者' },
+    { id: 'BERSERKER', name: 'Berserker', hp: 1, atk: 6, winE: 10, chgE: 1, grdC: 0, atkC: 4, chgC: 0, startE: 2, icon: 'flame', img: 23, tagline: '全てを破壊する矛' },
+    { id: 'SAGE', name: 'Sage', hp: 2, atk: 1, winE: 15, chgE: 3, grdC: 1, atkC: 2, chgC: 0, startE: 3, icon: 'wand-2', img: 29, tagline: '身軽な魔導師' },
+    { id: 'REVENGER', name: 'Revenger', hp: 3, atk: 2, winE: 7, chgE: 1, grdC: 0, atkC: 1, chgC: 0, startE: 0, icon: 'swords', img: 16, tagline: '相殺を制するカウンター' },
+    { id: 'OVERDRIVE', name: 'Overdrive', hp: 2, atk: 2, winE: 10, chgE: 1, grdC: 1, atkC: 3, chgC: 0, startE: 6, icon: 'battery-charging', img: 14, tagline: 'オーバークロック' }
 ];
 
 export const ENEMY_TRAITS = [
@@ -19,14 +19,14 @@ export const ENEMY_TRAITS = [
 ];
 
 export const BOSS_CHARACTERS = [
-    { id: 'VOID_EATER', name: 'Void Eater', hp: 6, atk: 2, winE: 20, chgE: 4, grdC: 0, atkC: 2, chgC: 1, startE: 5, icon: 'ghost', tagline: '全てを無に帰すタワーの支配者' },
-    { id: 'CORE_TITAN', name: 'Core Titan', hp: 10, atk: 4, winE: 15, chgE: 1, grdC: 1, atkC: 3, chgC: 0, startE: 0, icon: 'database', tagline: '一撃必殺のチャージを蓄える巨像' },
-    { id: 'FALLEN_KING', name: 'Fallen King', hp: 8, atk: 3, winE: 18, chgE: 2, grdC: 1, atkC: 2, chgC: 0, startE: 2, icon: 'crown', tagline: 'かつて栄華を極めた堕落の王' },
-    { id: 'STORM_BRINGER', name: 'Storm Bringer', hp: 5, atk: 2, winE: 10, chgE: 5, grdC: 0, atkC: 1, chgC: 0, startE: 4, icon: 'cloud-lightning', tagline: '嵐を呼ぶ天空の覇者' },
-    { id: 'ABYSS_WATCHER', name: 'Abyss Watcher', hp: 12, atk: 2, winE: 12, chgE: 1, grdC: 0, atkC: 2, chgC: 0, startE: 0, icon: 'eye', tagline: '深淵を覗き込む異形の存在' }
+    { id: 'VOID_EATER', name: 'Void Eater', hp: 6, atk: 2, winE: 20, chgE: 4, grdC: 0, atkC: 2, chgC: 1, startE: 5, icon: 'ghost', img: 22, tagline: '全てを無に帰すタワーの支配者' },
+    { id: 'CORE_TITAN', name: 'Core Titan', hp: 10, atk: 4, winE: 15, chgE: 1, grdC: 1, atkC: 3, chgC: 0, startE: 0, icon: 'database', img: 31, tagline: '一撃必殺のチャージを蓄える巨像' },
+    { id: 'FALLEN_KING', name: 'Fallen King', hp: 8, atk: 3, winE: 18, chgE: 2, grdC: 1, atkC: 2, chgC: 0, startE: 2, icon: 'crown', img: 3, tagline: 'かつて栄華を極めた堕落の王' },
+    { id: 'STORM_BRINGER', name: 'Storm Bringer', hp: 5, atk: 2, winE: 10, chgE: 5, grdC: 0, atkC: 1, chgC: 0, startE: 4, icon: 'cloud-lightning', img: 10, tagline: '嵐を呼ぶ天空の覇者' },
+    { id: 'ABYSS_WATCHER', name: 'Abyss Watcher', hp: 12, atk: 2, winE: 12, chgE: 1, grdC: 0, atkC: 2, chgC: 0, startE: 0, icon: 'eye', img: 9, tagline: '深淵を覗き込む異形の存在' }
 ];
 
-export const TREASURE_MONSTER = { id: 'TREASURE_CHEST', name: 'Treasure', hp: 1, atk: 7, winE: 10, chgE: 1, grdC: 10, atkC: 7, chgC: 0, startE: 0, icon: 'gift', tagline: '中にはお宝が詰まっているようだ' };
+export const TREASURE_MONSTER = { id: 'TREASURE_CHEST', name: 'Treasure', hp: 1, atk: 7, winE: 10, chgE: 1, grdC: 10, atkC: 7, chgC: 0, startE: 0, icon: 'gift', img: 24, tagline: '中にはお宝が詰まっているようだ' };
 
 export const SKILLS = [
     // 1. 全域スキル (COMMON ~ LEGENDARY)

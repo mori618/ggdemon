@@ -1,4 +1,5 @@
 import { EFFECT_ICONS, CHARACTERS } from './constants.js';
+import { charIconHtml } from './charIcon.js';
 import { sound } from './sounds.js';
 import { gameState } from './utils.js';
 
@@ -41,8 +42,8 @@ export function renderChars(handleCharSelect) {
 
         div.innerHTML = `
             <div class="flex flex-row sm:flex-col items-center gap-3 sm:w-1/3 border-b sm:border-b-0 sm:border-r border-slate-800/50 pb-3 sm:pb-0 sm:pr-4">
-                <div class="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center text-slate-300 shadow-inner">
-                    <i data-lucide="${c.icon}" class="w-6 h-6"></i>
+                <div class="w-14 h-14 rounded-full bg-slate-800 flex items-center justify-center text-slate-300 shadow-inner">
+                    ${charIconHtml(c, 'w-12 h-12')}
                 </div>
                 <div class="text-left sm:text-center">
                     <div class="font-black text-[10px] uppercase font-orbitron tracking-wider">${c.name}</div>
@@ -122,7 +123,7 @@ export function updateUI() {
     const cChgE = cpu.chgE + (cpu.tempChgE || 0);
 
     // プレイヤーアイコンの初期化・更新
-    let playerIconHtml = `<i data-lucide="${player.icon}" class="w-16 h-16 md:w-20 md:h-20 text-blue-400"></i>`;
+    let playerIconHtml = charIconHtml(player, 'w-24 h-24 md:w-32 md:h-32', { lucideClass: 'text-blue-400', flip: true });
     if (gameState.gameMode === 'tower') {
         playerIconHtml += `<div class="absolute -top-2 -left-2 bg-emerald-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-black text-sm border-4 border-slate-900 z-10 shadow-lg">${gameState.lives}</div>`;
     }
