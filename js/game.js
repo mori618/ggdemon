@@ -1,4 +1,5 @@
 import { CHARACTERS, ENEMY_TRAITS, BOSS_CHARACTERS, SKILLS, ITEM_EFFECTS, TREASURE_MONSTER, GAME_MODES, PASSIVE_SKILLS, RISK_MAPPING, BOSS_INTERVAL } from './constants.js';
+import { charIconHtml } from './charIcon.js';
 import { gameState, saveHighStreak, saveGameState, clearGameState } from './utils.js';
 import { sound } from './sounds.js';
 import { setMessage, updateUI, initEnergy, showPassiveAlert, showDamageNumber, showActionAnim } from './ui.js';
@@ -172,12 +173,12 @@ export function setupBattleState() {
 
     document.getElementById('player-name-label').innerText = gameState.player.name;
     document.getElementById('cpu-name-label').innerText = gameState.cpu.name;
-    let playerIconHtml = `<i data-lucide="${gameState.player.icon}" class="w-16 h-16 md:w-20 md:h-20 text-blue-400"></i>`;
+    let playerIconHtml = charIconHtml(gameState.player, 'w-24 h-24 md:w-32 md:h-32', { lucideClass: 'text-blue-400', flip: true });
     if (gameState.gameMode === 'tower') {
         playerIconHtml += `<div class="absolute -top-2 -left-2 bg-emerald-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-black text-sm border-4 border-slate-900 z-10 shadow-lg">${gameState.lives}</div>`;
     }
     document.getElementById('player-icon-container').innerHTML = playerIconHtml;
-    document.getElementById('cpu-icon-container').innerHTML = `<i data-lucide="${gameState.cpu.icon}" class="w-16 h-16 md:w-20 md:h-20 ${isBoss ? 'text-purple-500' : 'text-rose-500/50'}"></i>`;
+    document.getElementById('cpu-icon-container').innerHTML = charIconHtml(gameState.cpu, 'w-24 h-24 md:w-32 md:h-32', { lucideClass: isBoss ? 'text-purple-500' : 'text-rose-500/50' });
 
     initEnergy();
     updateUI();
@@ -585,10 +586,8 @@ function showFinal(cpuEWin) {
             if (bossList) {
                 bossList.innerHTML = '';
                 (gameState.defeatedBosses || []).forEach(bossIcon => {
-                    const i = document.createElement('i');
-                    i.setAttribute('data-lucide', bossIcon);
-                    i.className = 'w-6 h-6 text-amber-400 drop-shadow-md';
-                    bossList.appendChild(i);
+                    const boss = BOSS_CHARACTERS.find(b => b.icon === bossIcon) || { icon: bossIcon };
+                    bossList.insertAdjacentHTML('beforeend', charIconHtml(boss, 'w-8 h-8 drop-shadow-md', { lucideClass: 'text-amber-400' }));
                 });
             }
 
@@ -2213,14 +2212,14 @@ export function resumeGame() {
         document.getElementById('player-name-label').innerText = gameState.player.name;
         document.getElementById('cpu-name-label').innerText = gameState.cpu.name;
         
-        let playerIconHtml = `<i data-lucide="${gameState.player.icon}" class="w-16 h-16 md:w-20 md:h-20 text-blue-400"></i>`;
+        let playerIconHtml = charIconHtml(gameState.player, 'w-24 h-24 md:w-32 md:h-32', { lucideClass: 'text-blue-400', flip: true });
         if (gameState.gameMode === 'tower') {
             playerIconHtml += `<div class="absolute -top-2 -left-2 bg-emerald-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-black text-sm border-4 border-slate-900 z-10 shadow-lg">${gameState.lives}</div>`;
         }
         document.getElementById('player-icon-container').innerHTML = playerIconHtml;
         
         const isBoss = !!(gameState.gameMode === 'tower' && gameState.currentBattle && gameState.currentBattle.isBoss);
-        document.getElementById('cpu-icon-container').innerHTML = `<i data-lucide="${gameState.cpu.icon}" class="w-16 h-16 md:w-20 md:h-20 ${isBoss ? 'text-purple-500' : 'text-rose-500/50'}"></i>`;
+        document.getElementById('cpu-icon-container').innerHTML = charIconHtml(gameState.cpu, 'w-24 h-24 md:w-32 md:h-32', { lucideClass: isBoss ? 'text-purple-500' : 'text-rose-500/50' });
 
         initEnergy();
         updateUI();
