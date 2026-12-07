@@ -1,4 +1,5 @@
 import { CHARACTERS, GAME_MODES, BOSS_CHARACTERS } from './constants.js';
+import { charIconHtml } from './charIcon.js';
 import { downloadLastLog, downloadAllLogs } from './battleLog.js';
 import { sound } from './sounds.js';
 import { gameState, loadHighStreak, Deck, hasSaveData, loadGameState, clearGameState, saveGameState } from './utils.js';
@@ -250,8 +251,8 @@ window.openStatusOverlay = (side) => {
     const content = document.getElementById('status-info-content');
     content.innerHTML = `
         <div class="flex flex-col items-center">
-            <div class="w-20 h-20 bg-slate-800 rounded-full flex items-center justify-center mb-4 border-2 border-slate-700">
-                <i data-lucide="${char.icon}" class="w-10 h-10 ${side === 'PLAYER' ? 'text-blue-400' : 'text-rose-500'}"></i>
+            <div class="w-24 h-24 bg-slate-800 rounded-full flex items-center justify-center mb-4 border-2 border-slate-700">
+                ${charIconHtml(char, 'w-20 h-20', { lucideClass: side === 'PLAYER' ? 'text-blue-400' : 'text-rose-500', flip: side === 'PLAYER' })}
             </div>
             <h2 class="font-orbitron font-black text-2xl mb-1 uppercase text-white">${char.name}</h2>
             <p class="text-[10px] text-slate-500 italic mb-6">"${baseChar.tagline}"</p>
