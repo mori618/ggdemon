@@ -6,6 +6,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>G.G Demon</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // 屋台・夜の縁日テーマ: slate を焦げ茶〜生地色に差し替える
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            50: '#fdf7ec', 100: '#f8eedb', 200: '#f0dfc0', 300: '#e6cba3',
+                            400: '#cfa878', 500: '#a98258', 600: '#7f5c3b', 700: '#5c3f27',
+                            800: '#3d2817', 900: '#2a1b0f', 950: '#170e08'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://unpkg.com/peerjs@1.5.0/dist/peerjs.min.js"></script>
     <link rel="stylesheet" href="styles/main.css">
@@ -15,20 +31,27 @@
 
     <!-- Screen 0: Title -->
     <div id="title-screen" class="fixed inset-0 z-[200] flex flex-col items-center justify-center p-6 bg-slate-950">
-        <div class="flex flex-col items-center mb-10 text-center text-white">
+        <div class="yatai-noren" aria-hidden="true">
+            <span>た</span><span>い</span><span>焼</span><span>き</span>
+        </div>
+        <div class="yatai-lantern yatai-lantern-l" aria-hidden="true"><span>鯛</span></div>
+        <div class="yatai-lantern yatai-lantern-r" aria-hidden="true"><span>焼</span></div>
+        <div class="flex flex-col items-center mt-14 mb-8 text-center text-white relative">
+            <img src="./taiyaki/t1.webp" alt="" class="title-taiyaki title-taiyaki-l" draggable="false">
+            <img src="./taiyaki/t7.webp" alt="" class="title-taiyaki title-taiyaki-r" draggable="false">
             <h1
-                class="font-orbitron text-5xl md:text-7xl font-black italic bg-gradient-to-r from-emerald-400 via-sky-400 to-rose-400 bg-clip-text text-transparent title-glow uppercase px-4">
+                class="font-orbitron text-5xl md:text-7xl font-black italic bg-gradient-to-r from-amber-300 via-orange-400 to-amber-500 bg-clip-text text-transparent title-glow uppercase px-4">
                 G.G</h1>
             <h1
-                class="font-orbitron text-6xl md:text-8xl font-black italic bg-gradient-to-r from-rose-400 via-sky-400 to-emerald-400 bg-clip-text text-transparent title-glow uppercase px-4">
+                class="font-orbitron text-6xl md:text-8xl font-black italic bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent title-glow uppercase px-4">
                 Demon</h1>
             <p class="mt-4 font-orbitron text-slate-600 font-bold tracking-[0.5em] text-xs uppercase text-slate-500">
                 Master Edition</p>
         </div>
 
-        <div class="flex flex-col space-y-4 w-full max-w-[280px] mb-12">
+        <div class="flex flex-col space-y-3 w-full max-w-[280px] mb-8">
             <button onclick="goToSelection('normal')"
-                class="bg-white text-slate-950 py-5 rounded-2xl font-black font-orbitron text-2xl hover:scale-105 active:scale-95 transition-all shadow-xl uppercase">VSCPU</button>
+                class="bg-slate-100 text-slate-950 border-b-4 border-slate-400 py-5 rounded-2xl font-black font-orbitron text-2xl hover:scale-105 active:scale-95 transition-all shadow-xl uppercase">VSCPU</button>
             <button onclick="goToSelection('tower')"
                 class="bg-rose-600 text-white py-5 rounded-2xl font-black font-orbitron text-xl hover:scale-105 active:scale-95 transition-all shadow-xl uppercase border-b-4 border-rose-800">TOWER</button>
             <button id="continue-btn" onclick="continueGame()"
@@ -73,7 +96,7 @@
                 <span class="font-black font-orbitron text-xs uppercase tracking-widest">Back</span>
             </button>
             <h2 id="select-title"
-                class="text-2xl font-black font-orbitron text-center bg-gradient-to-r from-emerald-400 via-sky-400 to-rose-400 bg-clip-text text-transparent italic tracking-tighter uppercase">
+                class="text-2xl font-black font-orbitron text-center bg-gradient-to-r from-amber-300 via-orange-400 to-amber-500 bg-clip-text text-transparent italic tracking-tighter uppercase">
                 Select Your Hero</h2>
             <div class="w-10"></div> <!-- Spacer for centering -->
         </div>
@@ -95,7 +118,7 @@
     <div id="tower-difficulty-screen"
         class="fixed inset-0 z-[110] flex flex-col items-center justify-center p-6 bg-slate-950 hidden text-white">
         <h2
-            class="text-3xl font-black font-orbitron text-center mb-10 bg-gradient-to-r from-emerald-400 via-sky-400 to-rose-400 bg-clip-text text-transparent italic tracking-tighter uppercase">
+            class="text-3xl font-black font-orbitron text-center mb-10 bg-gradient-to-r from-amber-300 via-orange-400 to-amber-500 bg-clip-text text-transparent italic tracking-tighter uppercase">
             Choose Difficulty</h2>
         <div class="flex flex-col space-y-4 w-full max-w-[300px]">
             <button onclick="selectTowerDifficulty('EASY')"
@@ -362,7 +385,7 @@
     <header class="w-full max-w-2xl mx-auto flex justify-between items-center p-4 z-30 flex-shrink-0">
         <div class="flex flex-col text-white">
             <h1
-                class="text-xs font-black font-orbitron bg-gradient-to-r from-emerald-400 to-sky-400 bg-clip-text text-transparent uppercase tracking-wider">
+                class="text-xs font-black font-orbitron bg-gradient-to-r from-amber-300 to-orange-400 bg-clip-text text-transparent uppercase tracking-wider">
                 G.G Demon</h1>
             <div id="tower-indicator" class="hidden mt-1 flex gap-2">
                 <span class="streak-badge text-[10px] font-orbitron uppercase tracking-widest text-white">FLOOR <span id="current-floor-val">1</span> / BOSS IN <span id="boss-in-val">10</span></span>
