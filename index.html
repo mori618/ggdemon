@@ -7,15 +7,15 @@
     <title>たい焼きバトル</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        // 屋台・夜の縁日テーマ: slate を焦げ茶〜生地色に差し替える
+        // 屋台・夕方の縁日テーマ（明るめ）: slate を焦げ茶〜生地色に差し替える
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
                         slate: {
-                            50: '#fdf7ec', 100: '#f8eedb', 200: '#f0dfc0', 300: '#e6cba3',
-                            400: '#cfa878', 500: '#a98258', 600: '#7f5c3b', 700: '#5c3f27',
-                            800: '#3d2817', 900: '#2a1b0f', 950: '#170e08'
+                            50: '#fffaf2', 100: '#fff6e8', 200: '#fff1dc', 300: '#fff3e0',
+                            400: '#fde9cc', 500: '#f7dbb4', 600: '#e9b077', 700: '#d48f52',
+                            800: '#bc7640', 900: '#a7622f', 950: '#7e4520'
                         }
                     }
                 }
@@ -40,12 +40,12 @@
             <img src="./taiyaki/t1.webp" alt="" class="title-taiyaki title-taiyaki-l" draggable="false">
             <img src="./taiyaki/t7.webp" alt="" class="title-taiyaki title-taiyaki-r" draggable="false">
             <h1
-                class="font-orbitron text-5xl md:text-7xl font-black bg-gradient-to-r from-amber-300 via-orange-400 to-amber-500 bg-clip-text text-transparent title-glow px-4">
+                class="font-orbitron text-5xl md:text-7xl font-black bg-gradient-to-b from-yellow-50 via-amber-100 to-amber-300 bg-clip-text text-transparent title-glow px-4">
                 たい焼き</h1>
             <h1
-                class="font-orbitron text-6xl md:text-8xl font-black bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent title-glow px-4">
+                class="font-orbitron text-6xl md:text-8xl font-black bg-gradient-to-b from-yellow-50 via-amber-100 to-amber-300 bg-clip-text text-transparent title-glow px-4">
                 バトル</h1>
-            <p class="mt-4 font-orbitron text-slate-600 font-bold tracking-[0.5em] text-xs uppercase text-slate-500">
+            <p class="mt-4 font-orbitron on-sky font-bold tracking-[0.5em] text-xs uppercase">
                 Taiyaki Battle</p>
         </div>
 
@@ -91,12 +91,12 @@
         class="fixed inset-0 z-[100] flex flex-col items-center justify-start p-6 bg-slate-950 hidden text-white overflow-hidden">
         <div class="w-full max-w-xl flex justify-between items-center mt-6 mb-8">
             <button onclick="backToTitle()"
-                class="flex items-center gap-2 text-slate-400 hover:text-white transition-colors">
+                class="flex items-center gap-2 on-sky transition-colors">
                 <i data-lucide="arrow-left" class="w-5 h-5"></i>
                 <span class="font-black font-orbitron text-xs uppercase tracking-widest">Back</span>
             </button>
             <h2 id="select-title"
-                class="text-2xl font-black font-orbitron text-center bg-gradient-to-r from-amber-300 via-orange-400 to-amber-500 bg-clip-text text-transparent italic tracking-tighter uppercase">
+                class="text-2xl font-black font-orbitron text-center on-sky tracking-tighter uppercase">
                 Select Your Hero</h2>
             <div class="w-10"></div> <!-- Spacer for centering -->
         </div>
@@ -385,7 +385,7 @@
     <header class="w-full max-w-2xl mx-auto flex justify-between items-center p-4 z-30 flex-shrink-0">
         <div class="flex flex-col text-white">
             <h1
-                class="text-xs font-black font-orbitron bg-gradient-to-r from-amber-300 to-orange-400 bg-clip-text text-transparent uppercase tracking-wider">
+                class="text-xs font-black font-orbitron on-sky uppercase tracking-wider">
                 たい焼きバトル</h1>
             <div id="tower-indicator" class="hidden mt-1 flex gap-2">
                 <span class="streak-badge text-[10px] font-orbitron uppercase tracking-widest text-white">FLOOR <span id="current-floor-val">1</span> / BOSS IN <span id="boss-in-val">10</span></span>
@@ -426,7 +426,7 @@
             <div id="player-energy-bar" class="flex flex-wrap gap-1 justify-center max-w-[140px]"></div>
             <div id="player-series-stars" class="hidden series-stars mt-2"></div>
             <span id="player-name-label"
-                class="text-[10px] md:text-xs font-black text-blue-400 tracking-[0.2em] mt-3 uppercase font-orbitron italic text-center">PLAYER</span>
+                class="text-[10px] md:text-xs font-black text-blue-700 tracking-[0.2em] mt-3 uppercase font-orbitron text-center">PLAYER</span>
         </div>
 
         <div
@@ -478,7 +478,7 @@
             <div id="cpu-energy-bar" class="flex flex-wrap gap-1 justify-center max-w-[140px]"></div>
             <div id="cpu-series-stars" class="hidden series-stars mt-2"></div>
             <span id="cpu-name-label"
-                class="text-[10px] md:text-xs font-black text-rose-500/60 tracking-[0.2em] mt-3 uppercase font-orbitron italic text-center">CPU</span>
+                class="text-[10px] md:text-xs font-black text-rose-700 tracking-[0.2em] mt-3 uppercase font-orbitron text-center">CPU</span>
         </div>
 
         <!-- イベント時のアイテム選択エリア -->
@@ -545,7 +545,7 @@
                         class="effect-label" id="eff-skill">SKILL</span></button>
             </div>
 
-            <div class="mt-2 font-orbitron text-[10px] font-black text-slate-700 tracking-[0.2em]">TURN <span
+            <div class="mt-2 font-orbitron text-[10px] font-black on-sky tracking-[0.2em]">TURN <span
                     id="turn-display">1</span></div>
         </div>
 

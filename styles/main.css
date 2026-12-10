@@ -2,13 +2,13 @@
 
 body {
     font-family: 'Noto Sans JP', sans-serif;
-    background-color: #170e08;
-    /* 夜空 + 提灯の灯り */
+    background-color: #e8955a;
+    /* 夕焼け空 + 提灯の灯り */
     background-image:
-        radial-gradient(ellipse 60% 35% at 50% -5%, rgba(255, 150, 60, 0.28), transparent 70%),
-        radial-gradient(circle at 8% 12%, rgba(255, 90, 40, 0.18), transparent 30%),
-        radial-gradient(circle at 92% 12%, rgba(255, 90, 40, 0.18), transparent 30%),
-        linear-gradient(180deg, #1c1230 0%, #170e08 45%);
+        radial-gradient(ellipse 70% 40% at 50% -5%, rgba(255, 236, 170, 0.75), transparent 70%),
+        radial-gradient(circle at 8% 14%, rgba(255, 120, 70, 0.35), transparent 30%),
+        radial-gradient(circle at 92% 14%, rgba(255, 120, 70, 0.35), transparent 30%),
+        linear-gradient(180deg, #ffd08a 0%, #f6a35f 40%, #e0824a 100%);
     background-attachment: fixed;
     color: #fdf7ec;
     overflow: hidden;
@@ -24,7 +24,11 @@ body {
 }
 
 .title-glow {
-    text-shadow: 0 0 20px rgba(255, 160, 60, 0.45), 0 0 40px rgba(255, 90, 40, 0.25);
+    /* 焦げ茶のふち取り（文字が背景のグラデーションで塗られているため filter で作る） */
+    filter:
+        drop-shadow(2.5px 0 0 #7e4520) drop-shadow(-2.5px 0 0 #7e4520)
+        drop-shadow(0 2.5px 0 #7e4520) drop-shadow(0 -2.5px 0 #7e4520)
+        drop-shadow(0 5px 0 rgba(90, 45, 18, 0.5));
     animation: glow-pulse 3s infinite ease-in-out;
 }
 
@@ -50,8 +54,8 @@ body {
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(126, 69, 32, 0.25);
+    border: 1px solid rgba(126, 69, 32, 0.45);
     transition: all 0.3s ease;
 }
 
@@ -77,8 +81,8 @@ body {
 }
 
 .btn-charge {
-    background-color: #064e3b;
-    color: #34d399;
+    background-color: #1d8a63;
+    color: #d1fae5;
 }
 
 .btn-charge.selected {
@@ -90,8 +94,8 @@ body {
 }
 
 .btn-attack {
-    background-color: #450a0a;
-    color: #fb7185;
+    background-color: #b9343c;
+    color: #ffe4e6;
 }
 
 .btn-attack.selected {
@@ -103,8 +107,8 @@ body {
 }
 
 .btn-guard {
-    background-color: #082f49;
-    color: #38bdf8;
+    background-color: #2378b0;
+    color: #e0f2fe;
 }
 
 .btn-guard.selected {
@@ -116,8 +120,8 @@ body {
 }
 
 .btn-skill {
-    background-color: #4a044e;
-    color: #f0abfc;
+    background-color: #8e2c9b;
+    color: #fae8ff;
 }
 
 .btn-skill.selected {
@@ -889,7 +893,7 @@ body {
 /* 枠線は焼き色 */
 [class*="border-slate-7"],
 [class*="border-slate-8"] {
-    border-color: rgba(169, 130, 88, 0.45);
+    border-color: rgba(126, 69, 32, 0.45);
 }
 
 /* のれん */
@@ -909,13 +913,13 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(180deg, #2b3a67 0%, #1f2b52 100%);
+    background: linear-gradient(180deg, #d9473a 0%, #b8352b 100%);
     color: #fdf7ec;
     font-family: 'Dela Gothic One', 'Noto Sans JP', sans-serif;
     font-size: 20px;
     border-radius: 0 0 6px 6px;
     box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.18), 0 4px 10px rgba(0, 0, 0, 0.4);
-    border-top: 6px solid #5c3f27;
+    border-top: 6px solid #7e4520;
     transform-origin: top center;
     animation: noren-sway 4s ease-in-out infinite;
 }
@@ -988,5 +992,23 @@ body {
 /* 対戦カード: 提灯の灯りが当たっている感じ */
 #player-card,
 #cpu-card {
-    box-shadow: inset 0 0 30px rgba(255, 150, 60, 0.08), 0 8px 18px rgba(0, 0, 0, 0.45);
+    box-shadow: inset 0 0 30px rgba(255, 230, 170, 0.18), 0 8px 18px rgba(126, 69, 32, 0.35);
+}
+
+/* 画面の地は夕焼け（木目パネルより優先） */
+body.bg-slate-950,
+.fixed.inset-0.bg-slate-950 {
+    background-color: #e8955a;
+    background-image:
+        radial-gradient(ellipse 70% 40% at 50% -5%, rgba(255, 236, 170, 0.75), transparent 70%),
+        radial-gradient(circle at 8% 14%, rgba(255, 120, 70, 0.35), transparent 30%),
+        radial-gradient(circle at 92% 14%, rgba(255, 120, 70, 0.35), transparent 30%),
+        linear-gradient(180deg, #ffd08a 0%, #f6a35f 40%, #e0824a 100%);
+    background-attachment: fixed;
+}
+
+/* 夕焼けの地に直接のる文字は焦げ茶 */
+.on-sky {
+    color: #6b3519;
+    text-shadow: 0 1px 0 rgba(255, 240, 210, 0.7);
 }
