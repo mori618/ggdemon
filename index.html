@@ -14,8 +14,8 @@
                     colors: {
                         slate: {
                             50: '#fffaf2', 100: '#fff6e8', 200: '#fff1dc', 300: '#fff3e0',
-                            400: '#fde9cc', 500: '#f7dbb4', 600: '#e9b077', 700: '#d48f52',
-                            800: '#bc7640', 900: '#a7622f', 950: '#7e4520'
+                            400: '#fde9cc', 500: '#f7dbb4', 600: '#d9965a', 700: '#b06d38',
+                            800: '#9a5a2b', 900: '#874d22', 950: '#3f1f0c'
                         }
                     }
                 }
@@ -118,7 +118,7 @@
     <div id="tower-difficulty-screen"
         class="fixed inset-0 z-[110] flex flex-col items-center justify-center p-6 bg-slate-950 hidden text-white">
         <h2
-            class="text-3xl font-black font-orbitron text-center mb-10 bg-gradient-to-r from-amber-300 via-orange-400 to-amber-500 bg-clip-text text-transparent italic tracking-tighter uppercase">
+            class="text-3xl font-black font-orbitron text-center mb-10 sky-heading tracking-tighter uppercase">
             Choose Difficulty</h2>
         <div class="flex flex-col space-y-4 w-full max-w-[300px]">
             <button onclick="selectTowerDifficulty('EASY')"
@@ -155,7 +155,7 @@
         <div class="tutorial-content">
             <header class="w-full flex justify-between items-center mb-8">
                 <h2
-                    class="text-2xl font-black font-orbitron italic bg-gradient-to-r from-sky-400 to-emerald-400 bg-clip-text text-transparent uppercase">
+                    class="text-2xl font-black font-orbitron sky-heading uppercase">
                     Manual</h2>
                 <button onclick="hideTutorial()"
                     class="p-2 bg-slate-900 border-2 border-slate-800 rounded-xl text-white font-bold px-4 hover:bg-slate-800">CLOSE</button>
@@ -211,7 +211,7 @@
     <div id="online-screen"
         class="fixed inset-0 z-[120] flex flex-col items-center overflow-y-auto p-6 bg-slate-950 hidden text-white">
         <h2
-            class="text-3xl font-black font-orbitron text-center mt-4 mb-6 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent italic tracking-tighter uppercase">
+            class="text-3xl font-black font-orbitron text-center mt-4 mb-6 sky-heading tracking-tighter uppercase">
             Online Battle</h2>
 
         <!-- Profile -->
@@ -426,7 +426,7 @@
             <div id="player-energy-bar" class="flex flex-wrap gap-1 justify-center max-w-[140px]"></div>
             <div id="player-series-stars" class="hidden series-stars mt-2"></div>
             <span id="player-name-label"
-                class="text-[10px] md:text-xs font-black text-blue-700 tracking-[0.2em] mt-3 uppercase font-orbitron text-center">PLAYER</span>
+                class="text-[10px] md:text-xs font-black text-blue-900 tracking-[0.2em] mt-3 uppercase font-orbitron text-center">PLAYER</span>
         </div>
 
         <div
@@ -478,7 +478,7 @@
             <div id="cpu-energy-bar" class="flex flex-wrap gap-1 justify-center max-w-[140px]"></div>
             <div id="cpu-series-stars" class="hidden series-stars mt-2"></div>
             <span id="cpu-name-label"
-                class="text-[10px] md:text-xs font-black text-rose-700 tracking-[0.2em] mt-3 uppercase font-orbitron text-center">CPU</span>
+                class="text-[10px] md:text-xs font-black text-rose-900 tracking-[0.2em] mt-3 uppercase font-orbitron text-center">CPU</span>
         </div>
 
         <!-- イベント時のアイテム選択エリア -->
@@ -738,7 +738,7 @@
             DEBUG
         </button>
 
-        <h2 class="text-3xl font-black italic font-orbitron mt-8 mb-4 uppercase tracking-widest text-sky-400">Tower Map</h2>
+        <h2 class="text-3xl font-black font-orbitron mt-8 mb-4 uppercase tracking-widest sky-heading">Tower Map</h2>
         
         <!-- Map visualization area -->
         <div id="map-container" class="flex-grow w-full max-w-md relative overflow-y-auto overflow-x-hidden flex flex-col items-center justify-start pb-56 pt-8" style="scrollbar-width: none;">
