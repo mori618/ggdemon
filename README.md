@@ -1,4 +1,4 @@
-# GG Demon (Battle Charge)
+# たい焼きバトル（旧 GG Demon / Battle Charge）
 
 ## 概要 (Overview)
 「Battle Charge」は、エネルギー管理と読み合いが鍵となるターン制戦略バトルゲームです。

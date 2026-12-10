@@ -978,8 +978,8 @@ body {
     filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
     animation: taiyaki-bob 2.6s ease-in-out infinite;
 }
-.title-taiyaki-l { left: -28px; bottom: 14px; transform: scaleX(-1); }
-.title-taiyaki-r { right: -24px; top: -14px; animation-delay: 1.3s; }
+.title-taiyaki-l { left: -48px; bottom: 6px; transform: scaleX(-1); }
+.title-taiyaki-r { right: -46px; top: -34px; animation-delay: 1.3s; }
 @keyframes taiyaki-bob {
     0%, 100% { translate: 0 0; }
     50% { translate: 0 -6px; }

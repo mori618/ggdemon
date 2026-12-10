@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>G.G Demon</title>
+    <title>たい焼きバトル</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         // 屋台・夜の縁日テーマ: slate を焦げ茶〜生地色に差し替える
@@ -32,7 +32,7 @@
     <!-- Screen 0: Title -->
     <div id="title-screen" class="fixed inset-0 z-[200] flex flex-col items-center justify-center p-6 bg-slate-950">
         <div class="yatai-noren" aria-hidden="true">
-            <span>た</span><span>い</span><span>焼</span><span>き</span>
+            <span>焼</span><span>き</span><span>た</span><span>て</span>
         </div>
         <div class="yatai-lantern yatai-lantern-l" aria-hidden="true"><span>鯛</span></div>
         <div class="yatai-lantern yatai-lantern-r" aria-hidden="true"><span>焼</span></div>
@@ -40,13 +40,13 @@
             <img src="./taiyaki/t1.webp" alt="" class="title-taiyaki title-taiyaki-l" draggable="false">
             <img src="./taiyaki/t7.webp" alt="" class="title-taiyaki title-taiyaki-r" draggable="false">
             <h1
-                class="font-orbitron text-5xl md:text-7xl font-black italic bg-gradient-to-r from-amber-300 via-orange-400 to-amber-500 bg-clip-text text-transparent title-glow uppercase px-4">
-                G.G</h1>
+                class="font-orbitron text-5xl md:text-7xl font-black bg-gradient-to-r from-amber-300 via-orange-400 to-amber-500 bg-clip-text text-transparent title-glow px-4">
+                たい焼き</h1>
             <h1
-                class="font-orbitron text-6xl md:text-8xl font-black italic bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent title-glow uppercase px-4">
-                Demon</h1>
+                class="font-orbitron text-6xl md:text-8xl font-black bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent title-glow px-4">
+                バトル</h1>
             <p class="mt-4 font-orbitron text-slate-600 font-bold tracking-[0.5em] text-xs uppercase text-slate-500">
-                Master Edition</p>
+                Taiyaki Battle</p>
         </div>
 
         <div class="flex flex-col space-y-3 w-full max-w-[280px] mb-8">
@@ -386,7 +386,7 @@
         <div class="flex flex-col text-white">
             <h1
                 class="text-xs font-black font-orbitron bg-gradient-to-r from-amber-300 to-orange-400 bg-clip-text text-transparent uppercase tracking-wider">
-                G.G Demon</h1>
+                たい焼きバトル</h1>
             <div id="tower-indicator" class="hidden mt-1 flex gap-2">
                 <span class="streak-badge text-[10px] font-orbitron uppercase tracking-widest text-white">FLOOR <span id="current-floor-val">1</span> / BOSS IN <span id="boss-in-val">10</span></span>
                 <span class="streak-badge text-[10px] font-orbitron uppercase tracking-widest text-amber-400 flex items-center gap-1"><i data-lucide="coins" class="w-3 h-3"></i> <span id="player-gold-val">0</span></span>
