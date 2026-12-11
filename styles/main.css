@@ -426,7 +426,9 @@ body {
 
 .level-btn {
     flex: 1;
-    padding: 16px;
+    min-width: 0;
+    padding: 14px 4px;
+    font-size: clamp(11px, 3.4vw, 16px);
     border-radius: 12px;
     font-weight: 900;
     font-family: 'Dela Gothic One', 'Noto Sans JP', sans-serif;
@@ -1091,4 +1093,20 @@ html body #game-message {
 html body [class*="bg-slate-900/"],
 html body [class*="bg-slate-800/"] {
     background-color: rgba(135, 77, 34, 0.9);
+}
+
+/* 行動の出し合い（VS）: 夕焼けの上でも読めるよう焼き色の板に載せる */
+html body .battle-dialog-card {
+    background: rgba(90, 45, 18, 0.9);
+    border: 3px solid #fde68a;
+    border-radius: 24px;
+    padding: 16px 24px;
+    gap: 1.25rem;
+    box-shadow: 0 10px 30px rgba(90, 45, 18, 0.45);
+}
+
+/* 行動の説明文: 「る」だけが次の行に落ちないよう、言葉の区切りで折り返す */
+[data-command] p {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
 }
