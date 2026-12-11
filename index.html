@@ -54,7 +54,7 @@
             <button onclick="goToSelection('normal')"
                 class="bg-slate-100 text-slate-950 border-b-4 border-slate-400 py-5 rounded-2xl font-black font-orbitron text-2xl hover:scale-105 active:scale-95 transition-all shadow-xl uppercase">コンピューターと対戦</button>
             <button onclick="goToSelection('tower')"
-                class="bg-rose-600 text-white py-5 rounded-2xl font-black font-orbitron text-xl hover:scale-105 active:scale-95 transition-all shadow-xl uppercase border-b-4 border-rose-800">塔にいどむ</button>
+                class="bg-rose-600 text-white py-5 rounded-2xl font-black font-orbitron text-xl hover:scale-105 active:scale-95 transition-all shadow-xl uppercase border-b-4 border-rose-800">たいやきタワー</button>
             <button id="continue-btn" onclick="continueGame()"
                 class="hidden bg-amber-600 text-white py-5 rounded-2xl font-black font-orbitron text-xl hover:scale-105 active:scale-95 transition-all shadow-xl uppercase border-b-4 border-amber-800">つづきから</button>
             <button onclick="showOnlineMenu()"
@@ -187,13 +187,13 @@
                     </div>
                     <div class="flex items-start gap-3 bg-slate-900/50 p-3 rounded-xl border border-slate-800">
                         <i data-lucide="star" class="w-5 h-5 text-purple-400 mt-1"></i>
-                        <p class="text-xs text-slate-300"><b>わざ:</b> 強い特別なわざ。塔モードでは、ごほうびで新しいわざがもらえます。</p>
+                        <p class="text-xs text-slate-300"><b>わざ:</b> 強い特別なわざ。たいやきタワーでは、ごほうびで新しいわざがもらえます。</p>
                     </div>
                 </div>
             </section>
 
             <section class="mb-8">
-                <h3 class="text-amber-400 font-black text-sm mb-3 uppercase tracking-widest font-orbitron">塔モード
+                <h3 class="text-amber-400 font-black text-sm mb-3 uppercase tracking-widest font-orbitron">たいやきタワー
                 </h3>
                 <div class="rule-card border-amber-500">
                     <p class="text-sm font-bold leading-relaxed text-slate-200">
@@ -398,89 +398,35 @@
     </header>
     <p id="battle-goal-hint" class="battle-goal-hint">あんこを全部ためるか、あいての体力を0にしたら勝ち</p>
 
-    <main class="flex-grow w-full max-w-4xl mx-auto flex flex-row items-center justify-around relative px-2">
-        <!-- Player -->
-        <div class="flex flex-col items-center w-1/3">
-            <div class="side-tag side-you">あなた</div>
-            <div id="player-card" onclick="openStatusOverlay('PLAYER')"
-                class="char-card-clickable w-32 h-32 md:w-40 md:h-40 bg-blue-500/10 rounded-[2.5rem] border-4 border-blue-500/30 flex items-center justify-center shadow-2xl relative transition-all">
-                <div id="player-icon-container"></div>
-                <div class="absolute -top-6 left-0 right-0">
-                    <div id="player-hp-text" class="hp-text uppercase">体力 0 / 0</div>
-                    <div class="h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-700 mt-1">
-                        <div id="player-hp-bar" class="hp-fill h-full bg-emerald-500 w-full"></div>
-                    </div>
+    <main id="battle-main" class="battle-main">
+        <!-- あいて -->
+        <section id="enemy-area" class="fighter-row fighter-opp">
+            <div class="fighter-panel">
+                <div class="panel-head">
+                    <span class="side-tag side-opp">あいて</span>
+                    <span id="cpu-name-label" class="fighter-name">あいて</span>
+                    <span id="cpu-level-badge" class="level-chip hidden">レベル1</span>
                 </div>
-            </div>
-
-            <div id="player-effects-display" class="flex gap-2 mt-2 h-6"></div>
-            <div class="fighter-info">
-            <span id="player-name-label"
-                class="fighter-name text-[10px] md:text-xs font-black text-blue-900 tracking-[0.2em] mt-3 uppercase font-orbitron text-center">あなた</span>
-            <div class="stat-chips">
-                <span class="stat-chip"><small>ためる</small><b id="player-chge-val">+1</b></span>
-                <span class="stat-chip"><small>攻撃</small><b id="player-atk-val">1</b></span>
-                <span class="stat-chip"><small>攻撃に使う</small><b id="player-cost-val">1</b></span>
-            </div>
-            <div class="anko-caption">あんこ <b id="player-energy-count">0</b> / <span id="player-energy-goal">0</span><small>全部たまったら勝ち</small></div>
-            <div id="player-energy-bar" class="flex flex-wrap gap-1 justify-center max-w-[140px]"></div>
-            <div id="player-series-stars" class="hidden series-stars mt-2"></div>
-            </div>
-        </div>
-
-        <div
-            class="flex flex-col items-center justify-center z-20 w-1/4 h-full relative text-slate-800 pointer-events-none">
-            <!-- オンライン: 残り時間（画面中央） -->
-            <div id="online-timer-wrap" class="hidden absolute top-2 left-1/2 -translate-x-1/2 flex flex-col items-center z-40">
-                <div id="online-timer" class="online-timer" title="残り時間（秒）">30</div>
-                <span class="text-[8px] font-black font-orbitron text-slate-500 tracking-[0.2em] mt-1">のこり時間</span>
-            </div>
-            <!-- オンライン: 相手の操作待ち表示 -->
-            <div id="online-wait-panel" class="hidden fixed bottom-[14%] left-1/2 -translate-x-1/2 z-40">
-                <div class="online-wait-card">
-                    <div id="online-wait-cmd" class="online-wait-cmd"></div>
-                    <p id="online-wait-title" class="text-white font-black text-lg whitespace-nowrap">選択完了</p>
-                    <p id="online-wait-sub" class="text-slate-400 font-bold text-xs whitespace-nowrap mt-1">相手の選択を待っています<span class="wait-dots"><span>.</span><span>.</span><span>.</span></span></p>
+                <div class="meter meter-hp">
+                    <div class="meter-track"><div id="cpu-hp-bar" class="hp-fill meter-fill fill-hp-opp" style="width:100%"></div></div>
+                    <span id="cpu-hp-text" class="meter-label">体力 0 / 0</span>
                 </div>
-            </div>
-            <!-- コマンド詳細 -->
-            <div id="command-detail-view"
-                class="absolute top-1/2 -translate-y-3/4 w-full flex items-center justify-center z-50"></div>
-        </div>
-
-
-
-        <!-- CPU -->
-        <div id="enemy-area" class="flex flex-col items-center w-1/3">
-            <div class="side-tag side-opp">あいて</div>
-            <div id="cpu-card" onclick="openStatusOverlay('CPU')"
-                class="char-card-clickable w-32 h-32 md:w-40 md:h-40 bg-rose-500/10 rounded-[2.5rem] border-4 border-rose-500/20 flex items-center justify-center shadow-2xl relative transition-all">
-                <div id="cpu-icon-container"></div>
-                <div class="absolute -top-6 left-0 right-0">
-                    <div id="cpu-hp-text" class="hp-text uppercase">体力 0 / 0</div>
-                    <div class="h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-700 mt-1">
-                        <div id="cpu-hp-bar" class="hp-fill h-full bg-rose-500 w-full"></div>
-                    </div>
+                <div class="meter meter-anko">
+                    <div id="cpu-energy-bar" class="anko-track"></div>
+                    <span class="meter-label">あんこ <b id="cpu-energy-count">0</b> / <span id="cpu-energy-goal">0</span></span>
                 </div>
-
-                <div id="cpu-level-badge"
-                    class="absolute -bottom-2 -right-2 bg-rose-600 text-white text-[8px] font-black px-2 py-0.5 rounded italic font-orbitron hidden uppercase tracking-widest">
-                    レベル1</div>
+                <div class="stat-chips">
+                    <span class="stat-chip"><small>攻撃</small><b id="cpu-atk-val">1</b></span>
+                    <span class="stat-chip"><small>ためる</small><b id="cpu-chge-val">+1</b></span>
+                    <span class="stat-chip"><small>攻撃に使う</small><b id="cpu-cost-val">1</b></span>
+                </div>
+                <div id="cpu-effects-display" class="effects-row"></div>
+                <div id="cpu-series-stars" class="hidden series-stars"></div>
             </div>
-            <div id="cpu-effects-display" class="flex gap-2 mt-2 h-6"></div>
-            <div class="fighter-info">
-            <span id="cpu-name-label"
-                class="fighter-name text-[10px] md:text-xs font-black text-rose-900 tracking-[0.2em] mt-3 uppercase font-orbitron text-center">あいて</span>
-            <div class="stat-chips">
-                <span class="stat-chip"><small>ためる</small><b id="cpu-chge-val">+1</b></span>
-                <span class="stat-chip"><small>攻撃</small><b id="cpu-atk-val">1</b></span>
-                <span class="stat-chip"><small>攻撃に使う</small><b id="cpu-cost-val">1</b></span>
+            <div id="cpu-card" onclick="openStatusOverlay('CPU')" class="sprite-box sprite-opp char-card-clickable">
+                <div id="cpu-icon-container" class="sprite-inner"></div>
             </div>
-            <div class="anko-caption">あんこ <b id="cpu-energy-count">0</b> / <span id="cpu-energy-goal">0</span><small>全部たまったら勝ち</small></div>
-            <div id="cpu-energy-bar" class="flex flex-wrap gap-1 justify-center max-w-[140px]"></div>
-            <div id="cpu-series-stars" class="hidden series-stars mt-2"></div>
-            </div>
-        </div>
+        </section>
 
         <!-- イベント時のアイテム選択エリア -->
         <div id="event-items-container" class="hidden fixed inset-0 z-[150] flex flex-col items-center justify-start gap-4 bg-slate-950/90 backdrop-blur-md p-4 pt-12 pb-20 overflow-y-auto" style="scrollbar-width: none;">
@@ -488,59 +434,92 @@
         </div>
 
         <!-- イベントNPC -->
-        <div id="event-npc-area" class="hidden flex flex-col items-center w-1/3">
-            <div id="event-npc-card"
-                class="w-32 h-32 md:w-40 md:h-40 mt-6 bg-slate-800/50 rounded-[2.5rem] border-4 border-slate-700/50 flex items-center justify-center shadow-2xl relative transition-all">
-                <div id="event-npc-icon-container" class="text-white flex items-center justify-center w-full h-full">
-                    <!-- Icon injected here -->
+        <section id="event-npc-area" class="hidden fighter-row fighter-opp">
+            <div class="fighter-panel">
+                <div class="panel-head">
+                    <span id="event-npc-name-label" class="fighter-name">？？？</span>
                 </div>
             </div>
-
-            <!-- 位置合わせのための透明ダミー要素 -->
-            <div class="flex gap-2 mt-2 h-6 invisible"></div>
-            <div class="stat-chips invisible"><span class="stat-chip"><small>.</small><b>1</b></span></div>
-            <div class="anko-caption invisible">.<small>.</small></div>
-            <div class="flex flex-wrap gap-1 justify-center max-w-[140px] invisible">
-                <div class="w-3 h-3"></div>
+            <div id="event-npc-card" class="sprite-box sprite-opp">
+                <div id="event-npc-icon-container" class="sprite-inner text-white flex items-center justify-center"></div>
             </div>
+        </section>
 
-            <span id="event-npc-name-label"
-                class="text-[10px] md:text-xs font-black text-slate-500 tracking-[0.2em] mt-3 uppercase font-orbitron italic text-center">？？？</span>
+        <!-- まんなか: 時間、待ち表示、行動の説明 -->
+        <div class="arena-mid">
+            <div id="online-timer-wrap" class="hidden online-timer-wrap">
+                <div id="online-timer" class="online-timer" title="残り時間（秒）">30</div>
+                <span class="online-timer-cap">のこり時間</span>
+            </div>
+            <div id="online-wait-panel" class="hidden fixed bottom-[14%] left-1/2 -translate-x-1/2 z-40">
+                <div class="online-wait-card">
+                    <div id="online-wait-cmd" class="online-wait-cmd"></div>
+                    <p id="online-wait-title" class="text-white font-black text-lg whitespace-nowrap">選択完了</p>
+                    <p id="online-wait-sub" class="text-slate-400 font-bold text-xs whitespace-nowrap mt-1">相手の選択を待っています<span class="wait-dots"><span>.</span><span>.</span><span>.</span></span></p>
+                </div>
+            </div>
         </div>
+
+        <!-- あなた -->
+        <section class="fighter-row fighter-you">
+            <div id="player-card" onclick="openStatusOverlay('PLAYER')" class="sprite-box sprite-you char-card-clickable">
+                <div id="player-icon-container" class="sprite-inner"></div>
+            </div>
+            <div class="fighter-panel">
+                <div class="panel-head">
+                    <span class="side-tag side-you">あなた</span>
+                    <span id="player-name-label" class="fighter-name">あなた</span>
+                </div>
+                <div class="meter meter-hp">
+                    <div class="meter-track"><div id="player-hp-bar" class="hp-fill meter-fill fill-hp-you" style="width:100%"></div></div>
+                    <span id="player-hp-text" class="meter-label">体力 0 / 0</span>
+                </div>
+                <div class="meter meter-anko">
+                    <div id="player-energy-bar" class="anko-track"></div>
+                    <span class="meter-label">あんこ <b id="player-energy-count">0</b> / <span id="player-energy-goal">0</span></span>
+                </div>
+                <div class="stat-chips">
+                    <span class="stat-chip"><small>攻撃</small><b id="player-atk-val">1</b></span>
+                    <span class="stat-chip"><small>ためる</small><b id="player-chge-val">+1</b></span>
+                    <span class="stat-chip"><small>攻撃に使う</small><b id="player-cost-val">1</b></span>
+                </div>
+                <div id="player-effects-display" class="effects-row"></div>
+                <div id="player-series-stars" class="hidden series-stars"></div>
+            </div>
+        </section>
     </main>
 
     <!-- Footer Commands -->
     <footer id="footer-ui-container" class="flex-shrink-0">
-        <div id="command-wrapper" class="flex flex-col items-center w-full transition-all duration-[400ms]">
-            <div id="game-message-container">
-                <p id="game-message"
-                    class="text-white font-black text-xl font-orbitron italic tracking-widest uppercase"></p>
+        <div id="command-wrapper" class="command-area transition-all duration-[400ms]">
+            <div class="command-top">
+                <div id="game-message-container"><p id="game-message" class="game-message"></p></div>
+                <div class="turn-pill">ターン <span id="turn-display">1</span></div>
             </div>
-
-            <!-- Ready Button (Restored) -->
-            <div class="w-full flex justify-center mb-2">
-                <button id="btn-ready" onclick="confirmCommand()" disabled
-                    class="ready-btn w-64 py-3 bg-white text-slate-950 rounded-xl font-black text-xl uppercase shadow-[0_0_20px_rgba(255,255,255,0.4)] transition-all active:scale-95 disabled:opacity-0 disabled:pointer-events-none font-orbitron tracking-widest hover:bg-slate-200">
-                    これにする
+            <div id="command-detail-view" class="command-detail"></div>
+            <div class="act-grid">
+                <button id="cmd-CHARGE" onclick="selectCommand('CHARGE')" class="act-btn act-charge">
+                    <span class="act-icon"><svg viewBox="0 0 48 48" class="act-svg" aria-hidden="true"><circle cx="24" cy="26" r="17" fill="#f5b532" stroke="#2a1709" stroke-width="3"/><circle cx="24" cy="26" r="11" fill="#fde68a" opacity=".55"/><path d="M24 13 L34 25 H28 V36 H20 V25 H14 Z" fill="#fff" stroke="#2a1709" stroke-width="3" stroke-linejoin="round"/><path d="M8 9 l2 4 4 2 -4 2 -2 4 -2 -4 -4 -2 4 -2z" fill="#fff7e6" stroke="#2a1709" stroke-width="1.5"/><path d="M40 6 l1.5 3 3 1.5 -3 1.5 -1.5 3 -1.5 -3 -3 -1.5 3 -1.5z" fill="#fff7e6" stroke="#2a1709" stroke-width="1.5"/></svg></span>
+                    <span class="act-text"><span class="act-name">ためる</span><span class="act-sub" id="eff-charge">あんこ +1</span></span>
+                    <span class="act-cost"><i class="anko-dot"></i><span id="badge-charge-val">0</span></span>
+                </button>
+                <button id="cmd-ATTACK" onclick="selectCommand('ATTACK')" class="act-btn act-attack">
+                    <span class="act-icon"><svg viewBox="0 0 48 48" class="act-svg" aria-hidden="true"><g transform="rotate(45 24 24)"><path d="M24 2 L29 9 V30 H19 V9 Z" fill="#f1f5f9" stroke="#2a1709" stroke-width="3" stroke-linejoin="round"/><path d="M24 6 V29" stroke="#cbd5e1" stroke-width="2"/><rect x="13" y="30" width="22" height="5" rx="2" fill="#e8a33a" stroke="#2a1709" stroke-width="3"/><rect x="21" y="35" width="6" height="8" fill="#a8322a" stroke="#2a1709" stroke-width="3"/><circle cx="24" cy="45" r="2.5" fill="#e8a33a" stroke="#2a1709" stroke-width="2.5"/></g></svg></span>
+                    <span class="act-text"><span class="act-name">こうげき</span><span class="act-sub" id="eff-attack">1ダメージ</span></span>
+                    <span class="act-cost"><i class="anko-dot"></i><span id="badge-attack-val">1</span></span>
+                </button>
+                <button id="cmd-GUARD" onclick="selectCommand('GUARD')" class="act-btn act-guard">
+                    <span class="act-icon"><svg viewBox="0 0 48 48" class="act-svg" aria-hidden="true"><path d="M24 3 L41 9 V23 C41 34 33 41 24 45 C15 41 7 34 7 23 V9 Z" fill="#3b82c4" stroke="#2a1709" stroke-width="3" stroke-linejoin="round"/><path d="M24 8 L36 12.5 V23 C36 31 30.5 36.5 24 39.5 Z" fill="#7cc0f0"/><path d="M24 14 V34 M16 22 H32" stroke="#fff7e6" stroke-width="4" stroke-linecap="round"/></svg></span>
+                    <span class="act-text"><span class="act-name">まもる</span><span class="act-sub" id="eff-guard">攻撃をふせぐ</span></span>
+                    <span class="act-cost"><i class="anko-dot"></i><span id="badge-guard-val">0</span></span>
+                </button>
+                <button id="cmd-SKILL" onclick="selectCommand('SKILL')" class="act-btn act-skill">
+                    <span class="act-icon"><svg viewBox="0 0 48 48" class="act-svg" aria-hidden="true"><path d="M24 3 L30 17 L45 18 L33.5 28 L37 43 L24 35 L11 43 L14.5 28 L3 18 L18 17 Z" fill="#b57be0" stroke="#2a1709" stroke-width="3" stroke-linejoin="round"/><path d="M24 12 L27 20 L35 21 L29 26 L31 34 L24 30 Z" fill="#e9d5ff"/></svg></span>
+                    <span class="act-text"><span class="act-name">わざ</span><span class="act-sub" id="eff-skill">わざなし</span></span>
+                    <span class="act-cost"><i class="anko-dot"></i><span id="badge-skill-val">?</span></span>
                 </button>
             </div>
-
-            <!-- コマンドエリア -->
-            <div class="flex space-x-3 items-end mb-4 pt-4">
-                <button id="cmd-CHARGE" onclick="selectCommand('CHARGE')" class="command-btn btn-charge"><span
-                        class="stat-badge" id="badge-charge-val">0</span><img src="./ui/cmd-charge.webp" alt="" class="cmd-img" draggable="false"><span
-                        class="effect-label" id="eff-charge">ためる +1</span></button>
-                <button id="cmd-ATTACK" onclick="selectCommand('ATTACK')" class="command-btn btn-attack"><span
-                        class="stat-badge" id="badge-attack-val">1</span><img src="./ui/cmd-attack.webp" alt="" class="cmd-img" draggable="false"><span class="effect-label" id="eff-attack">こうげき 1</span></button>
-                <button id="cmd-GUARD" onclick="selectCommand('GUARD')" class="command-btn btn-guard"><span
-                        class="stat-badge" id="badge-guard-val">0</span><img src="./ui/cmd-guard.webp" alt="" class="cmd-img" draggable="false"><span class="effect-label" id="eff-guard">まもる</span></button>
-                <button id="cmd-SKILL" onclick="selectCommand('SKILL')" class="command-btn btn-skill"><span
-                        class="stat-badge" id="badge-skill-val">?</span><i data-lucide="star" class="w-8 h-8"></i><span
-                        class="effect-label" id="eff-skill">わざ</span></button>
-            </div>
-
-            <div class="turn-pill">ターン <span
-                    id="turn-display">1</span></div>
+            <button id="btn-ready" onclick="confirmCommand()" disabled class="ready-btn confirm-btn">これにする</button>
         </div>
 
         <!-- イベント用コマンド -->
@@ -724,7 +703,7 @@
         <!-- Debug Button -->
         <button onclick="window.debugForceEvent()" class="dev-only absolute top-4 right-4 bg-purple-900/50 text-purple-300 border border-purple-700 px-3 py-1 rounded-full text-[10px] font-orbitron font-black uppercase tracking-widest hover:bg-purple-800 transition-colors z-50">開発用</button>
 
-        <h2 class="text-3xl font-black font-orbitron mt-8 mb-4 uppercase tracking-widest sky-heading">塔の地図</h2>
+        <h2 class="text-3xl font-black font-orbitron mt-8 mb-4 uppercase tracking-widest sky-heading">たいやきタワーの地図</h2>
         
         <!-- Map visualization area -->
         <div id="map-container" class="flex-grow w-full max-w-md relative overflow-y-auto overflow-x-hidden flex flex-col items-center justify-start pb-56 pt-8" style="scrollbar-width: none;">

@@ -3,6 +3,7 @@ import { charIconHtml, jumboBattleHtml, jumboBodyCount } from './charIcon.js';
 import { gameState, saveHighStreak, saveGameState, clearGameState } from './utils.js';
 import { sound } from './sounds.js';
 import { setMessage, updateUI, initEnergy, showPassiveAlert, showDamageNumber, showActionAnim } from './ui.js';
+import { revealHtml } from './battleFx.js';
 import { calculateTurnResult, updateEffects, calcEffectTotals, getCpuMoveLogic, getLastCpuDecision, generateTowerEnemy, isBossFloor } from './logic.js';
 import { judgeOutcome } from './online/pvp.js';
 import { startBattleLog, getCurrentLog, beginTurnLog, addTurnStep, finishTurnLog, markRevived, endBattleLog } from './battleLog.js';
@@ -270,22 +271,7 @@ export function executeTurn(pM, cM) {
     // Dim cards
     pC.classList.add('zone-dim'); cC.classList.add('zone-dim');
 
-    const icons = { 'ATTACK': 'sword', 'CHARGE': 'zap', 'GUARD': 'shield', 'SKILL': 'star' };
-
-    // Inject Dialog Content
-    dialogOverlay.innerHTML = `
-        <div class="battle-dialog-card battle-reveal">
-            <div class="action-icon-box">
-                <i data-lucide="${icons[pM]}" class="w-12 h-12 md:w-16 md:h-16 text-blue-400 drop-shadow-[0_0_10px_rgba(96,165,250,0.8)]"></i>
-                <span class="text-[10px] font-black font-orbitron text-blue-200 tracking-widest uppercase">${pM}</span>
-            </div>
-            <div class="font-orbitron text-3xl font-black italic text-white drop-shadow-[0_0_15px_rgba(255,255,255,0.8)] px-2">VS</div>
-            <div class="action-icon-box">
-                <i data-lucide="${icons[cM]}" class="w-12 h-12 md:w-16 md:h-16 text-rose-500 drop-shadow-[0_0_10px_rgba(244,63,94,0.8)]"></i>
-                <span class="text-[10px] font-black font-orbitron text-rose-300 tracking-widest uppercase">${cM}</span>
-            </div>
-        </div>
-    `;
+    dialogOverlay.innerHTML = revealHtml(pM, cM, gameState.playerSkill && gameState.playerSkill.name, null);
 
     lucide.createIcons();
     dialogOverlay.classList.remove('hidden');
@@ -298,6 +284,8 @@ export function executeTurn(pM, cM) {
 
     setTimeout(() => {
         if (aborted()) return;
+        // 札を消して、カードの動きを見せる
+        dialogOverlay.classList.add('opacity-0');
         // 2. Calculate Result (with Double Action Logic)
         const loops = isDouble ? 2 : 1;
 
@@ -393,7 +381,7 @@ export function executeTurn(pM, cM) {
                 if (conf && conf.targetSelf === false) targetId = enemyId;
                 if (anim === 'CLASH') targetId = enemyId;
 
-                showActionAnim(targetId, anim);
+                showActionAnim(anim, isPlayer, targetId);
             };
 
             runAnim(pAnim, true);
@@ -409,22 +397,26 @@ export function executeTurn(pM, cM) {
             gameState.player.effects = result.pEffects;
             gameState.cpu.effects = result.cEffects;
 
-            if (result.pDmgTaken > 0) {
-                pC.classList.add('shake');
-                showDamageNumber('player-icon-container', result.pDmgTaken, 'DAMAGE');
-            }
-            if (result.cDmgTaken > 0) {
-                cC.classList.add('shake');
-                showDamageNumber('cpu-icon-container', result.cDmgTaken, 'DAMAGE');
-            }
+            // 当たった瞬間に合わせて、ゆれと数字を出す
+            const pDmg = result.pDmgTaken, cDmg = result.cDmgTaken;
+            setTimeout(() => {
+                if (pDmg > 0) {
+                    pC.classList.add('shake');
+                    showDamageNumber('player-icon-container', pDmg, 'DAMAGE');
+                }
+                if (cDmg > 0) {
+                    cC.classList.add('shake');
+                    showDamageNumber('cpu-icon-container', cDmg, 'DAMAGE');
+                }
+            }, 240);
         }
 
         tickEffects();
         finishTurnLog(turnLog, gameState);
         gameState.pendingTurn = null;
 
-        updateUI();
         pC.classList.remove('zone-dim'); cC.classList.remove('zone-dim');
+        setTimeout(() => { if (!aborted()) updateUI(); }, 240);
 
         setTimeout(() => {
             if (aborted()) return;
@@ -445,8 +437,8 @@ export function executeTurn(pM, cM) {
                 // Update specific UI elements immediately
                 const playerIconHtml = `<div class="absolute -top-2 -left-2 bg-emerald-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-black text-sm border-4 border-slate-900 z-10 shadow-lg">${gameState.lives}</div>`;
                 const iconContainer = document.getElementById('player-icon-container');
-                if (iconContainer.querySelector('.absolute')) {
-                    iconContainer.querySelector('.absolute').innerText = String(gameState.lives);
+                if (iconContainer.querySelector('.lives-pill')) {
+                    iconContainer.querySelector('.lives-pill').innerText = `ふっかつ ${gameState.lives}`;
                 }
                 updateUI();
             }
@@ -497,7 +489,7 @@ export function executeTurn(pM, cM) {
                 }
                 saveGameState();
             }
-        }, 500);
+        }, 1050);
     }, 800);
 }
 

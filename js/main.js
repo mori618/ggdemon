@@ -27,7 +27,7 @@ window.onload = () => {
             if (data.gameMode === 'normal') {
                 btn.innerText = 'つづきから（対戦）';
             } else if (data.gameMode === 'tower') {
-                btn.innerText = 'つづきから（塔）';
+                btn.innerText = 'つづきから（タワー）';
             }
         } catch (e) {
             btn.innerText = 'つづきから';

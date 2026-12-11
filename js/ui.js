@@ -1,3 +1,4 @@
+import { playActionFx } from './battleFx.js';
 import { EFFECT_ICONS, CHARACTERS } from './constants.js';
 import { charIconHtml, jumboBattleHtml, jumboBodyCount } from './charIcon.js';
 import { sound } from './sounds.js';
@@ -125,7 +126,7 @@ export function updateUI() {
     // プレイヤーアイコンの初期化・更新
     let playerIconHtml = charIconHtml(player, 'w-24 h-24 md:w-32 md:h-32', { lucideClass: 'text-blue-400', flip: true });
     if (gameState.gameMode === 'tower') {
-        playerIconHtml += `<div class="absolute -top-2 -left-2 bg-emerald-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-black text-sm border-4 border-slate-900 z-10 shadow-lg">${gameState.lives}</div>`;
+        playerIconHtml += `<div class="lives-pill" title="体力が0になっても、この回数だけふっかつできる">ふっかつ ${gameState.lives}</div>`;
     }
     const pic = document.getElementById('player-icon-container');
     if (pic && pic.innerHTML !== playerIconHtml) {
@@ -193,8 +194,8 @@ export function updateUI() {
     document.getElementById('cmd-ATTACK').classList.toggle('is-disabled', isAttackDisabled);
     document.getElementById('cmd-GUARD').classList.toggle('is-disabled', isGuardDisabled);
 
-    document.getElementById('eff-charge').innerText = `ためる +${pChgE}`;
-    document.getElementById('eff-attack').innerText = `こうげき ${pAtk}`;
+    document.getElementById('eff-charge').innerText = `あんこ +${pChgE}`;
+    document.getElementById('eff-attack').innerText = `${pAtk}ダメージ`;
 
     const skillBtn = document.getElementById('cmd-SKILL');
     if (playerSkill) {
@@ -248,6 +249,19 @@ export function updateUI() {
     }
 
     document.getElementById('btn-ready').disabled = !canConfirm;
+    {
+        const rb = document.getElementById('btn-ready');
+        const names = { CHARGE: 'ためる', ATTACK: 'こうげき', GUARD: 'まもる', SKILL: 'わざ' };
+        if (rb && rb.classList.contains('confirm-btn')) {
+            rb.innerText = selectedCmd && !isProc ? `「${names[selectedCmd]}」で決定` : '行動をえらんでね';
+        }
+    }
+    // つかうあんこが0の行動は、あんこの札を出さない
+    ['badge-charge-val', 'badge-attack-val', 'badge-guard-val', 'badge-skill-val'].forEach(id => {
+        const el = document.getElementById(id);
+        const wrap = el && el.closest && el.closest('.act-cost');
+        if (wrap) wrap.classList.toggle('cost-zero', el.innerText === '0' || el.innerText === '-');
+    });
     ['CHARGE', 'ATTACK', 'GUARD', 'SKILL'].forEach(c => {
         const b = document.getElementById(`cmd-${c}`);
 
@@ -338,12 +352,8 @@ export function showCommandDetail(command) {
 
     if (title) {
         detailView.innerHTML = `
-            <div data-command="${command}" class="text-center bg-slate-900/80 p-4 rounded-2xl border-2 border-slate-700 backdrop-blur-sm animate-detailPopIn shadow-2xl">
-                <div class="flex items-center justify-center gap-2 mb-2">
-                    <i data-lucide="${icon}" class="w-5 h-5 ${color}"></i>
-                    <h3 class="font-orbitron text-lg font-bold ${color} uppercase">${title}</h3>
-                </div>
-                <p class="text-xs text-slate-300 font-bold max-w-[220px] leading-relaxed">${description}</p>
+            <div data-command="${command}" class="cmd-detail-strip cmd-detail-${command.toLowerCase()} animate-detailPopIn">
+                <b>${title}</b><span>${description}</span>
             </div>
         `;
         lucide.createIcons();
@@ -413,67 +423,7 @@ export function showDamageNumber(targetId, amount, type = 'DAMAGE') {
     }, 1000);
 }
 
-export function showActionAnim(targetId, type) {
-    const targetEl = document.getElementById(targetId);
-    if (!targetEl) return;
-
-    const overlay = document.createElement('div');
-    overlay.className = 'anim-overlay';
-
-    // Position relative to target
-    const rect = targetEl.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-
-    overlay.style.left = `${centerX}px`;
-    overlay.style.top = `${centerY}px`;
-
-    let icon = '', animClass = '';
-
-    if (type === 'ATTACK') {
-        icon = 'sword';
-        animClass = 'effect-slash';
-        overlay.innerHTML = `<i data-lucide="${icon}" class="${animClass} text-white"></i>`;
-    } else if (type === 'GUARD') {
-        icon = 'shield';
-        animClass = 'effect-shield';
-        overlay.innerHTML = `<i data-lucide="${icon}" class="${animClass}"></i>`;
-    } else if (type === 'CHARGE') {
-        icon = 'zap';
-        animClass = 'effect-charge';
-        overlay.innerHTML = `<i data-lucide="${icon}" class="${animClass}"></i>`;
-    } else if (type === 'CLASH') {
-        icon = 'sparkles'; // or 'zap-off'?? 'crosshair'?
-        animClass = 'effect-clash';
-        overlay.innerHTML = `<i data-lucide="${icon}" class="${animClass} text-white"></i>`;
-    } else if (type === 'BLOCK') {
-        icon = 'shield';
-        animClass = 'effect-block';
-        overlay.innerHTML = `<i data-lucide="${icon}" class="${animClass}"></i>`;
-    } else if (type === 'ATTACK_HEAVY') {
-        icon = 'sword';
-        animClass = 'effect-slash-heavy';
-        overlay.innerHTML = `<i data-lucide="${icon}" class="${animClass} text-rose-500"></i>`;
-    } else if (type === 'ATTACK_BLOCKED') {
-        icon = 'sword';
-        animClass = 'effect-slash-blocked';
-        overlay.innerHTML = `<i data-lucide="${icon}" class="${animClass} text-slate-400"></i>`;
-    } else if (type === 'GUARD_WEAK') {
-        icon = 'shield';
-        animClass = 'effect-guard-weak';
-        overlay.innerHTML = `<i data-lucide="${icon}" class="${animClass}"></i>`;
-    } else if (type === 'BLOCK_HEAVY') {
-        icon = 'shield';
-        animClass = 'effect-block';
-        // Reuse block but maybe add a class to make it brighter/bigger if needed?
-        // For now standard block is fine or we can add a modifier
-        overlay.innerHTML = `<i data-lucide="${icon}" class="${animClass} drop-shadow-[0_0_15px_rgba(56,189,248,1)]"></i>`;
-    }
-
-    document.body.appendChild(overlay);
-    lucide.createIcons();
-
-    setTimeout(() => {
-        if (overlay.parentNode) document.body.removeChild(overlay);
-    }, 1000);
+// 行動の演出は battleFx.js（カードが動き、当たった所に光や火花が出る）
+export function showActionAnim(anim, isPlayer) {
+    playActionFx(anim, isPlayer);
 }
