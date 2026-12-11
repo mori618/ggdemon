@@ -316,13 +316,13 @@ export function showCommandDetail(command) {
     switch (command) {
         case 'CHARGE':
             title = 'ためる';
-            description = `あんこを <span class="text-yellow-400 font-bold">${pChgE}</span> 獲得する`;
+            description = `あんこを <span class="text-yellow-400 font-bold">${pChgE}</span> ためる`;
             icon = 'zap';
             color = 'text-yellow-400';
             break;
         case 'ATTACK':
             title = 'こうげき';
-            description = `敵に <span class="text-rose-400 font-bold">${pAtk}</span> ダメージを与える`;
+            description = `あいてに <span class="text-rose-400 font-bold">${pAtk}</span> ダメージ`;
             icon = 'sword';
             color = 'text-rose-400';
             break;

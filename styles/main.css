@@ -1771,7 +1771,7 @@ html body .command-top .turn-pill { margin: 0; flex-shrink: 0; }
 .confirm-btn:disabled { color: #f1e6d6; background: #8f7d6a; box-shadow: 0 3px 0 #2a1709; }
 
 /* 行動を見せる札（あなた: こうげき / あいて: ためる） */
-.reveal-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.reveal-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; transform: translateY(-36px); }
 .reveal-pill {
     display: flex;
     align-items: center;
