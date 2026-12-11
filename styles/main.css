@@ -1144,3 +1144,99 @@ html body .battle-dialog-card {
 #select-title {
     font-size: clamp(1rem, 5vw, 1.5rem);
 }
+
+/* ===== 画像素材（Figmaで生成、2026-12-11） ===== */
+/* バトル画面の地: たい焼き屋台の内側 */
+body,
+body.bg-slate-950 {
+    background-color: #e8955a;
+    background-image:
+        linear-gradient(180deg, rgba(255, 226, 180, 0.28), rgba(255, 226, 180, 0.12)),
+        url('../ui/bg-battle.webp');
+    background-size: cover;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+    background-attachment: scroll;
+}
+/* 全画面の重ね画面の地: 夕方の屋台通り（文字が読めるよう薄く覆う） */
+.fixed.inset-0.bg-slate-950 {
+    background-color: #e8955a;
+    background-image:
+        linear-gradient(180deg, rgba(255, 214, 160, 0.55), rgba(240, 160, 100, 0.45)),
+        url('../ui/bg-title.webp');
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-attachment: scroll;
+}
+/* タイトル画面は絵をそのまま見せる */
+#title-screen.bg-slate-950 {
+    background-image:
+        linear-gradient(180deg, rgba(60, 25, 40, 0.10) 0%, rgba(255, 200, 140, 0.18) 45%, rgba(60, 30, 15, 0.25) 100%),
+        url('../ui/bg-title.webp');
+}
+/* 塔マップ: 提灯の並ぶ神社の石段 */
+#map-overlay.bg-slate-950 {
+    background-image:
+        linear-gradient(180deg, rgba(40, 20, 40, 0.15), rgba(40, 20, 10, 0.2)),
+        url('../ui/bg-map.webp');
+    background-position: center bottom;
+}
+
+/* のれん: 絵ののれんに「焼きたて」 */
+.yatai-noren {
+    top: -10px;
+    width: min(94vw, 430px);
+    height: 104px;
+    gap: 0;
+    padding: 34px 6% 0;
+    background: url('../ui/noren.webp') center top / 100% 100% no-repeat;
+    filter: drop-shadow(0 5px 8px rgba(40, 20, 10, 0.45));
+    transform-origin: top center;
+    animation: noren-sway 4s ease-in-out infinite;
+    transform: translateX(-50%);
+}
+.yatai-noren span {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+    align-items: flex-start;
+    color: #fdf3df;
+    font-size: 22px;
+    text-shadow: 0 2px 0 rgba(10, 20, 50, 0.45);
+    animation: none;
+}
+@keyframes noren-sway {
+    0%, 100% { transform: translateX(-50%) rotate(0deg); }
+    50% { transform: translateX(-50%) rotate(0.8deg); }
+}
+/* 提灯は背景の絵にあるので、タイトルでは絵の提灯を左右に一つずつ */
+.yatai-lantern {
+    top: 92px;
+    width: 40px;
+    height: 64px;
+    border-radius: 0;
+    background: url('../ui/lantern.webp') center / contain no-repeat;
+    box-shadow: none;
+    filter: drop-shadow(0 0 14px rgba(255, 120, 60, 0.7));
+    font-size: 0;
+}
+.yatai-lantern::before,
+.yatai-lantern::after { display: none; }
+
+/* コマンドの絵 */
+.cmd-img {
+    width: 54px;
+    height: 54px;
+    object-fit: contain;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+.command-btn.selected .cmd-img { transform: scale(1.1); }
+
+/* エナジー: あんこ玉 */
+.energy-active {
+    background: url('../ui/energy.webp') center / 100% no-repeat !important;
+    transform: scale(1.3);
+}
