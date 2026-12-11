@@ -3,6 +3,7 @@ import { charIconHtml, jumboBattleHtml, jumboBodyCount } from './charIcon.js';
 import { gameState, saveHighStreak, saveGameState, clearGameState } from './utils.js';
 import { sound } from './sounds.js';
 import { setMessage, updateUI, initEnergy, showPassiveAlert, showDamageNumber, showActionAnim } from './ui.js';
+import { revealHtml } from './battleFx.js';
 import { calculateTurnResult, updateEffects, calcEffectTotals, getCpuMoveLogic, getLastCpuDecision, generateTowerEnemy, isBossFloor } from './logic.js';
 import { judgeOutcome } from './online/pvp.js';
 import { startBattleLog, getCurrentLog, beginTurnLog, addTurnStep, finishTurnLog, markRevived, endBattleLog } from './battleLog.js';
@@ -22,6 +23,9 @@ export const onlineHooks = {
 const isOnlineMode = () => gameState.gameMode === GAME_MODES.ONLINE;
 
 // オンライン対戦を終了状態にする（降参・切断など、盤面の決着以外で終わる場合にも使う）
+const AI_LEVEL_LABELS = { EASY: 'やさしい', NORMAL: 'ふつう', HARD: 'むずかしい', MASTER: 'たつじん', EXPERT: 'たつじん' };
+const RESULT_LABELS = { VICTORY: 'かち', DEFEAT: 'まけ', DRAW: 'ひきわけ' };
+
 export function endOnlineBattle(resultLabel = 'ENDED', reason = '') {
     if (gameState.gameOver && !gameState.inBattle) return;
     gameState.gameOver = true;
@@ -61,13 +65,13 @@ export function setupBattleState() {
 
         // イベント由来の敵補正
         if (battleMod === 'WEAK_BOSS') {
-            baseCpu.name = "Injured " + baseCpu.name;
+            baseCpu.name = "ケガをした" + baseCpu.name;
             baseCpu.hp = Math.max(1, Math.floor(baseCpu.hp / 2));
             baseCpu.atk = Math.max(1, Math.floor(baseCpu.atk / 2));
             gameState.aiLevel = bumpAiLevel(gameState.aiLevel, -1);
             gameState.currentBattle.bonusGold = 30;
         } else if (battleMod === 'STRONG_BOSS') {
-            baseCpu.name = "Enraged " + baseCpu.name;
+            baseCpu.name = "おこった" + baseCpu.name;
             baseCpu.hp = Math.floor(baseCpu.hp * 1.5);
             baseCpu.atk = Math.floor(baseCpu.atk * 1.5);
             baseCpu.chgE += 1;
@@ -80,7 +84,7 @@ export function setupBattleState() {
 
         // エリートフラグの処理
         if (gameState.nextBattleIsElite) {
-            baseCpu.name = "Elite " + baseCpu.name;
+            baseCpu.name = "つよい" + baseCpu.name;
             baseCpu.hp += 3;
             baseCpu.atk += 1;
             baseCpu.chgE += 1;
@@ -90,7 +94,7 @@ export function setupBattleState() {
 
         // 弱い敵フラグの処理
         if (gameState.nextBattleIsWeak) {
-            baseCpu.name = "Weak " + baseCpu.name;
+            baseCpu.name = "よわった" + baseCpu.name;
             baseCpu.hp = Math.max(1, Math.floor(baseCpu.hp * 0.6)); // HPを60%に
             baseCpu.atk = Math.max(1, Math.floor(baseCpu.atk * 0.8)); // 攻撃力も少し下げる
             gameState.aiLevel = bumpAiLevel(gameState.aiLevel, -1);
@@ -126,19 +130,19 @@ export function setupBattleState() {
     if (gameState.gameMode === 'tower') {
         document.getElementById('current-floor-val').innerText = String(gameState.floor);
         const bossIn = BOSS_INTERVAL - ((gameState.floor - 1) % BOSS_INTERVAL);
-        document.getElementById('boss-in-val').innerText = isBoss ? 'BOSS' : String(bossIn);
+        document.getElementById('boss-in-val').innerText = isBoss ? 'いま' : String(bossIn);
 
-        let badgeText = `FLOOR ${gameState.floor}`;
+        let badgeText = `${gameState.floor}階`;
         let badgeClass = 'bg-slate-700';
 
         if (gameState.floor === 0) {
-            badgeText = 'START';
+            badgeText = 'スタート';
             badgeClass = 'bg-amber-600';
         } else if (isBoss) {
-            badgeText = 'BOSS';
+            badgeText = 'ボス';
             badgeClass = 'bg-purple-600 animate-pulse';
         } else if (gameState.cpu.id === TREASURE_MONSTER.id) {
-            badgeText = 'TREASURE';
+            badgeText = 'たからばこ';
             badgeClass = 'bg-amber-600';
         }
 
@@ -147,12 +151,12 @@ export function setupBattleState() {
         badge.classList.remove('hidden');
     } else if (isOnlineMode()) {
         gameState.playerSkill = null;
-        badge.innerText = "ONLINE";
+        badge.innerText = "オンライン";
         badge.classList.add('bg-blue-600');
         badge.classList.remove('hidden');
     } else {
         gameState.playerSkill = null;
-        badge.innerText = gameState.aiLevel;
+        badge.innerText = AI_LEVEL_LABELS[gameState.aiLevel] || gameState.aiLevel;
         badge.classList.add('bg-rose-600');
         badge.classList.remove('hidden');
     }
@@ -186,7 +190,7 @@ export function setupBattleState() {
     updateUI();
     document.getElementById('command-wrapper').classList.remove('ui-hidden');
     document.getElementById('btn-ready').classList.remove('hidden');
-    setMessage(isBoss ? "WARNING: BOSS ENCOUNTER" : "Command Select");
+    setMessage(isBoss ? "ボスがあらわれた！" : "行動をえらんでね");
     lucide.createIcons();
 
     gameState.inBattle = true;
@@ -227,7 +231,7 @@ function tickEffects() {
             const dmg = Math.floor((ex.stored || 0) * (ex.amount || 1));
             gameState.pHP = Math.max(0, gameState.pHP - dmg);
             sound.playSE('clash');
-            showPassiveAlert('MIRAGE EXPIRED', `Received ${dmg} damage!`);
+            showPassiveAlert('砂上の楼閣がきれた', `${dmg}ダメージをうけた！`);
         }
     });
 
@@ -267,22 +271,7 @@ export function executeTurn(pM, cM) {
     // Dim cards
     pC.classList.add('zone-dim'); cC.classList.add('zone-dim');
 
-    const icons = { 'ATTACK': 'sword', 'CHARGE': 'zap', 'GUARD': 'shield', 'SKILL': 'star' };
-
-    // Inject Dialog Content
-    dialogOverlay.innerHTML = `
-        <div class="battle-dialog-card battle-reveal">
-            <div class="action-icon-box">
-                <i data-lucide="${icons[pM]}" class="w-12 h-12 md:w-16 md:h-16 text-blue-400 drop-shadow-[0_0_10px_rgba(96,165,250,0.8)]"></i>
-                <span class="text-[10px] font-black font-orbitron text-blue-200 tracking-widest uppercase">${pM}</span>
-            </div>
-            <div class="font-orbitron text-3xl font-black italic text-white drop-shadow-[0_0_15px_rgba(255,255,255,0.8)] px-2">VS</div>
-            <div class="action-icon-box">
-                <i data-lucide="${icons[cM]}" class="w-12 h-12 md:w-16 md:h-16 text-rose-500 drop-shadow-[0_0_10px_rgba(244,63,94,0.8)]"></i>
-                <span class="text-[10px] font-black font-orbitron text-rose-300 tracking-widest uppercase">${cM}</span>
-            </div>
-        </div>
-    `;
+    dialogOverlay.innerHTML = revealHtml(pM, cM, gameState.playerSkill && gameState.playerSkill.name, null);
 
     lucide.createIcons();
     dialogOverlay.classList.remove('hidden');
@@ -295,10 +284,12 @@ export function executeTurn(pM, cM) {
 
     setTimeout(() => {
         if (aborted()) return;
+        // 札を消して、カードの動きを見せる
+        dialogOverlay.classList.add('opacity-0');
         // 2. Calculate Result (with Double Action Logic)
         const loops = isDouble ? 2 : 1;
 
-        if (isDouble) showPassiveAlert('PHANTOM STEP', 'Double Action Triggered!');
+        if (isDouble) showPassiveAlert('亡霊の足跡', '2回つづけて行動！');
 
         for (let i = 0; i < loops; i++) {
             // For first loop of double action, CPU Skips to simulate "Extra Turn"
@@ -390,7 +381,7 @@ export function executeTurn(pM, cM) {
                 if (conf && conf.targetSelf === false) targetId = enemyId;
                 if (anim === 'CLASH') targetId = enemyId;
 
-                showActionAnim(targetId, anim);
+                showActionAnim(anim, isPlayer, targetId);
             };
 
             runAnim(pAnim, true);
@@ -406,22 +397,26 @@ export function executeTurn(pM, cM) {
             gameState.player.effects = result.pEffects;
             gameState.cpu.effects = result.cEffects;
 
-            if (result.pDmgTaken > 0) {
-                pC.classList.add('shake');
-                showDamageNumber('player-icon-container', result.pDmgTaken, 'DAMAGE');
-            }
-            if (result.cDmgTaken > 0) {
-                cC.classList.add('shake');
-                showDamageNumber('cpu-icon-container', result.cDmgTaken, 'DAMAGE');
-            }
+            // 当たった瞬間に合わせて、ゆれと数字を出す
+            const pDmg = result.pDmgTaken, cDmg = result.cDmgTaken;
+            setTimeout(() => {
+                if (pDmg > 0) {
+                    pC.classList.add('shake');
+                    showDamageNumber('player-icon-container', pDmg, 'DAMAGE');
+                }
+                if (cDmg > 0) {
+                    cC.classList.add('shake');
+                    showDamageNumber('cpu-icon-container', cDmg, 'DAMAGE');
+                }
+            }, 240);
         }
 
         tickEffects();
         finishTurnLog(turnLog, gameState);
         gameState.pendingTurn = null;
 
-        updateUI();
         pC.classList.remove('zone-dim'); cC.classList.remove('zone-dim');
+        setTimeout(() => { if (!aborted()) updateUI(); }, 240);
 
         setTimeout(() => {
             if (aborted()) return;
@@ -435,15 +430,15 @@ export function executeTurn(pM, cM) {
                 sound.playSE('charge'); // Revival sound
 
                 // Visual feedback
-                setMessage(`REVIVED! (LIVES: ${gameState.lives})`);
+                setMessage(`ふっかつ！（のこり${gameState.lives}回）`);
                 pC.classList.add('animate-pulse'); // Visual effect
                 setTimeout(() => pC.classList.remove('animate-pulse'), 1000);
 
                 // Update specific UI elements immediately
                 const playerIconHtml = `<div class="absolute -top-2 -left-2 bg-emerald-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-black text-sm border-4 border-slate-900 z-10 shadow-lg">${gameState.lives}</div>`;
                 const iconContainer = document.getElementById('player-icon-container');
-                if (iconContainer.querySelector('.absolute')) {
-                    iconContainer.querySelector('.absolute').innerText = String(gameState.lives);
+                if (iconContainer.querySelector('.lives-pill')) {
+                    iconContainer.querySelector('.lives-pill').innerText = `ふっかつ ${gameState.lives}`;
                 }
                 updateUI();
             }
@@ -466,7 +461,7 @@ export function executeTurn(pM, cM) {
                     gameState.turn++; gameState.isProc = false; gameState.selectedCmd = null;
                     document.getElementById('command-wrapper').classList.remove('ui-hidden');
                     updateUI();
-                    setMessage("Command Select");
+                    setMessage("行動をえらんでね");
                     if (onlineHooks.onTurnReady) onlineHooks.onTurnReady();
                 }
                 return;
@@ -489,12 +484,12 @@ export function executeTurn(pM, cM) {
                 document.getElementById('command-wrapper').classList.remove('ui-hidden');
 
                 updateUI();
-                if (gameState.turn > 1 && !document.getElementById('game-message').innerText.includes('REVIVED')) {
-                    setMessage("Command Select");
+                if (gameState.turn > 1 && !document.getElementById('game-message').innerText.includes('ふっかつ')) {
+                    setMessage("行動をえらんでね");
                 }
                 saveGameState();
             }
-        }, 500);
+        }, 1050);
     }, 800);
 }
 
@@ -510,16 +505,16 @@ function showFinal(cpuEWin) {
     const retryB = document.getElementById('btn-retry-tower');
     const streakB = document.getElementById('streak-result-box'); // Old simplistic one, keep hidden if tower mode new UI is used
 
-    let res = "DRAW", d = "SIMULTANEOUS";
-    if (gameState.pHP <= 0 && gameState.cHP <= 0) { res = "DRAW"; d = "DOUBLE K.O."; }
-    else if (gameState.cHP <= 0) { res = "VICTORY"; d = "ENEMY DESTROYED"; sound.playSE('victory'); }
-    else if (gameState.pHP <= 0) { res = "DEFEAT"; d = "HP EXHAUSTED"; sound.playSE('defeat'); }
-    else if (gameState.pEnergy >= gameState.player.winE) { res = "VICTORY"; d = "CHARGED UP"; sound.playSE('victory'); }
-    else if (cpuEWin) { res = "DEFEAT"; d = "CPU CHARGED UP"; sound.playSE('defeat'); }
+    let res = "DRAW", d = "同時に決着";
+    if (gameState.pHP <= 0 && gameState.cHP <= 0) { res = "DRAW"; d = "あいうち"; }
+    else if (gameState.cHP <= 0) { res = "VICTORY"; d = "あいての体力を0にした"; sound.playSE('victory'); }
+    else if (gameState.pHP <= 0) { res = "DEFEAT"; d = "体力が0になった"; sound.playSE('defeat'); }
+    else if (gameState.pEnergy >= gameState.player.winE) { res = "VICTORY"; d = "あんこがたまった"; sound.playSE('victory'); }
+    else if (cpuEWin) { res = "DEFEAT"; d = "あいてのあんこがたまった"; sound.playSE('defeat'); }
 
     endBattleLog(gameState, res, d);
 
-    tit.innerText = res;
+    tit.innerText = RESULT_LABELS[res] || res;
     desc.innerText = d;
     tit.className = `text-5xl font-black italic font-orbitron mb-2 uppercase tracking-tighter drop-shadow-lg z-10 ${res === 'VICTORY' ? 'text-emerald-400' : res === 'DEFEAT' ? 'text-rose-500' : 'text-white'}`;
 
@@ -552,14 +547,14 @@ function showFinal(cpuEWin) {
             let extra = '';
             if (battle.isBoss) {
                 gameState.pHP = gameState.pChar.hp;
-                extra = '\nHP FULLY RESTORED';
+                extra = '\n体力がぜんぶ回復した';
             }
             updateUI();
 
-            desc.innerText = `${d}\n\n[ LOOT ]\n+${gainedGold} GOLD${extra}`;
+            desc.innerText = `${d}\n\nもらったお金 +${gainedGold}G${extra}`;
 
             gameState.pendingVictory = true;
-            retryB.innerText = 'Next / Proceed';
+            retryB.innerText = 'つぎへ';
             retryB.onclick = () => {
                 document.getElementById('result-overlay').classList.add('hidden');
                 proceedAfterVictory();
@@ -593,7 +588,7 @@ function showFinal(cpuEWin) {
                 });
             }
 
-            retryB.innerText = 'Retry Tower';
+            retryB.innerText = 'もう一度いどむ';
             retryB.onclick = window.retryTower;
             retryB.classList.remove('hidden');
             retryB.classList.replace('bg-emerald-600', 'bg-amber-600');
@@ -617,11 +612,11 @@ function showFinal(cpuEWin) {
                 const skillNameEl = document.getElementById('res-skill-name');
                 const skillCostEl = document.getElementById('res-skill-cost');
                 if (skillNameEl) skillNameEl.innerText = s.name;
-                if (skillCostEl) skillCostEl.innerText = `COST: ${s.cost}`;
+                if (skillCostEl) skillCostEl.innerText = `あんこ ${s.cost}こ使う`;
             } else {
                 const skillNameEl = document.getElementById('res-skill-name');
                 const skillCostEl = document.getElementById('res-skill-cost');
-                if (skillNameEl) skillNameEl.innerText = "None";
+                if (skillNameEl) skillNameEl.innerText = "なし";
                 if (skillCostEl) skillCostEl.innerText = "";
             }
 
@@ -665,7 +660,7 @@ function recordSeriesResult(res) {
     box.classList.remove('hidden');
     box.classList.add('flex');
 
-    document.getElementById('series-count').innerText = `${total} MATCHES`;
+    document.getElementById('series-count').innerText = `${total}回`;
     document.getElementById('series-wins').innerText = String(sr.wins);
     document.getElementById('series-losses').innerText = String(sr.losses);
     document.getElementById('series-draws').innerText = String(sr.draws);
@@ -676,7 +671,7 @@ function recordSeriesResult(res) {
     for (let i = sr.history.length - 1; i >= 0 && sr.history[i].res === res; i--) streak++;
     const streakEl = document.getElementById('series-streak');
     if (streak >= 2 && res !== 'DRAW') {
-        streakEl.innerText = res === 'VICTORY' ? `🔥 ${streak} 連勝中！` : `${streak} 連敗中…`;
+        streakEl.innerText = res === 'VICTORY' ? `${streak} 連勝中！` : `${streak} 連敗中…`;
         streakEl.className = `text-xs font-bold text-center ${res === 'VICTORY' ? 'text-amber-400' : 'text-rose-400'}`;
     } else {
         streakEl.innerText = '';
@@ -689,7 +684,7 @@ function recordSeriesResult(res) {
         const chip = document.createElement('span');
         const color = h.res === 'VICTORY' ? 'bg-emerald-600' : h.res === 'DEFEAT' ? 'bg-rose-600' : 'bg-slate-600';
         chip.className = `w-6 h-6 rounded text-[10px] font-black font-orbitron flex items-center justify-center text-white ${color}`;
-        chip.innerText = h.res === 'VICTORY' ? 'W' : h.res === 'DEFEAT' ? 'L' : 'D';
+        chip.innerText = h.res === 'VICTORY' ? '勝' : h.res === 'DEFEAT' ? '負' : '分';
         chip.title = `${h.p} vs ${h.c}`;
         histEl.appendChild(chip);
     });
@@ -725,16 +720,16 @@ function showFloorClearAnim(callback) {
             <div class="font-orbitron text-slate-500 text-sm font-black tracking-[0.5em] mb-4 uppercase">Floor Cleared</div>
             <div class="flex items-center justify-center gap-8 mb-8">
                 <div class="flex flex-col">
-                    <span class="font-orbitron text-slate-700 text-xs font-bold uppercase">Current</span>
-                    <span class="font-orbitron text-slate-500 text-5xl font-black italic">F${gameState.floor}</span>
+                    <span class="font-orbitron text-slate-700 text-xs font-bold uppercase">いま</span>
+                    <span class="font-orbitron text-slate-500 text-5xl font-black italic">${gameState.floor}階</span>
                 </div>
                 <i data-lucide="chevrons-right" class="w-12 h-12 ${accentColor} ${nextIsBoss ? 'animate-ping' : 'animate-side-pulse'}"></i>
                 <div class="flex flex-col">
-                    <span class="${accentColor} font-orbitron text-xs font-bold uppercase">${nextIsBoss ? 'CAUTION' : 'Next'}</span>
-                    <span class="font-orbitron text-white text-7xl font-black italic ${nextIsBoss ? 'drop-shadow-[0_0_25px_rgba(244,63,94,0.7)]' : 'drop-shadow-[0_0_20px_rgba(52,211,153,0.5)]'}">F${gameState.floor + 1}</span>
+                    <span class="${accentColor} font-orbitron text-xs font-bold uppercase">${nextIsBoss ? 'ちゅうい' : 'つぎ'}</span>
+                    <span class="font-orbitron text-white text-7xl font-black italic ${nextIsBoss ? 'drop-shadow-[0_0_25px_rgba(244,63,94,0.7)]' : 'drop-shadow-[0_0_20px_rgba(52,211,153,0.5)]'}">${gameState.floor + 1}階</span>
                 </div>
             </div>
-            <div class="font-orbitron ${accentColor} text-[10px] font-black uppercase tracking-[0.3em]">${nextIsBoss ? 'High energy reading detected ahead...' : 'Ascending to the next level...'}</div>
+            <div class="font-orbitron ${accentColor} text-[10px] font-black uppercase tracking-[0.3em]">${nextIsBoss ? 'この先に強い気配がする…' : 'つぎの階へのぼります…'}</div>
         </div>
     `;
     document.body.appendChild(overlay);
@@ -1572,61 +1567,61 @@ export function showEvent(nodeType = 'EVENT_SAFE', debugForceType = null) {
         eType = 'TRAP';
     }
 
-    let title = 'Unknown Event';
+    let title = 'なにかが起きる';
     let desc = '...';
     let npcIcon = 'help-circle';
     let npcColor = 'text-purple-400';
     let options = [];
 
     if (eType === 'GOLD') {
-        title = 'Lucky Encounter';
+        title = 'ラッキー！';
         npcColor = 'text-amber-400';
         npcIcon = 'coins';
         desc = '隠された宝箱を見つけた！\nコインを獲得した。';
-        options.push({ text: 'Continue', icon: 'arrow-right', onClick: () => {
+        options.push({ text: 'すすむ', icon: 'arrow-right', onClick: () => {
             gameState.gold += Math.floor(Math.random() * 20) + 15;
             updateUI();
             closeEvent();
         }, colorClass: 'bg-amber-900 text-amber-200 border-amber-600 hover:bg-amber-800' });
     } else if (eType === 'MEGA_GOLD') {
-        title = 'Treasure Hoard';
+        title = '金貨の山';
         npcColor = 'text-amber-300';
         npcIcon = 'gem';
         desc = 'まばゆく光る大量の金貨の山を発見した！';
-        options.push({ text: 'Take all', icon: 'coins', onClick: () => {
+        options.push({ text: 'ぜんぶもらう', icon: 'coins', onClick: () => {
             gameState.gold += Math.floor(Math.random() * 51) + 50;
             updateUI();
             closeEvent();
         }, colorClass: 'bg-amber-900 text-amber-200 border-amber-600 hover:bg-amber-800' });
     } else if (eType === 'TRAP') {
-        title = 'Ambush!';
+        title = 'まちぶせ！';
         npcColor = 'text-rose-500';
         npcIcon = 'alert-triangle';
-        desc = '罠にかかってしまった！HPに 2 ダメージを受けた。';
-        options.push({ text: 'Ouch...', icon: 'skull', onClick: () => {
+        desc = '罠にかかってしまった！体力に 2 ダメージを受けた。';
+        options.push({ text: 'いたた…', icon: 'skull', onClick: () => {
             gameState.pHP = Math.max(1, gameState.pHP - 2);
             updateUI();
             closeEvent();
         }, colorClass: 'bg-rose-900 text-rose-200 border-rose-600 hover:bg-rose-800' });
     } else if (eType === 'FREE_BUFF') {
-        title = 'Blessing';
+        title = 'ふしぎな光';
         npcColor = 'text-sky-400';
         npcIcon = 'sparkles';
         const merits = getAvailableMerits();
         const merit = merits[Math.floor(Math.random() * merits.length)];
         const val = merit.valueRange[0] + Math.floor(Math.random() * (merit.valueRange[1] - merit.valueRange[0] + 1));
         desc = `不思議な光があなたを包み込む...\n\n${merit.text.replace('$V', val)}`;
-        options.push({ text: 'Accept', icon: 'check', onClick: () => {
+        options.push({ text: 'うけとる', icon: 'check', onClick: () => {
             applyStatEffect(merit, val);
             updateUI();
             closeEvent();
         }, colorClass: 'bg-sky-900 text-sky-200 border-sky-600 hover:bg-sky-800' });
     } else if (eType === 'TRIAL') {
-        title = 'Dark Trial';
+        title = 'やみの試練';
         npcColor = 'text-purple-500';
         npcIcon = 'ghost';
         desc = '「試練を受けよ...」\nHPの最大値が 2 減るが、攻撃力が 2 上がる。';
-        options.push({ text: 'Accept', icon: 'sword', onClick: () => {
+        options.push({ text: 'うけとる', icon: 'sword', onClick: () => {
             gameState.pChar.hp = Math.max(1, gameState.pChar.hp - 2);
             gameState.pHP = Math.min(gameState.pHP, gameState.pChar.hp);
             gameState.pChar.atk += 2;
@@ -1634,167 +1629,167 @@ export function showEvent(nodeType = 'EVENT_SAFE', debugForceType = null) {
             updateUI();
             closeEvent();
         }, colorClass: 'bg-purple-900 text-purple-200 border-purple-600 hover:bg-purple-800' });
-        options.push({ text: 'Refuse', icon: 'x', onClick: () => closeEvent() });
+        options.push({ text: 'ことわる', icon: 'x', onClick: () => closeEvent() });
     } else if (eType === 'MINI_BOSS') {
-        title = 'Fierce Monster';
+        title = '強そうな敵';
         npcColor = 'text-red-500';
         npcIcon = 'flame';
         desc = '凶暴な魔物が立ち塞がっている！\n倒せば多額の報酬が得られそうだ。';
-        options.push({ text: 'Fight', icon: 'swords', onClick: () => {
+        options.push({ text: 'たたかう', icon: 'swords', onClick: () => {
             closeEventScreen();
             gameState.nextBattleMod = 'MINI_BOSS';
             setupBattleState();
         }, colorClass: 'bg-red-900 text-red-200 border-red-600 hover:bg-red-800' });
-        options.push({ text: 'Flee', icon: 'footprints', onClick: () => closeEvent() });
+        options.push({ text: 'にげる', icon: 'footprints', onClick: () => closeEvent() });
     } else if (eType === 'EXTRA_LIFE') {
-        title = 'Fountain of Life';
+        title = 'いのちの泉';
         npcColor = 'text-pink-400';
         npcIcon = 'heart';
-        desc = '清らかな泉が湧き出ている。飲むと最大HPが 2 増え、HPが最大まで回復しそうだ。';
-        options.push({ text: 'Drink', icon: 'droplet', onClick: () => {
+        desc = '清らかな泉が湧き出ている。飲むと最大体力が 2 増え、体力が最大まで回復しそうだ。';
+        options.push({ text: 'のむ', icon: 'droplet', onClick: () => {
             gameState.pChar.hp += 2;
             gameState.pHP = gameState.pChar.hp;
             syncPlayerOutsideBattle();
             updateUI();
             closeEvent();
         }, colorClass: 'bg-pink-900 text-pink-200 border-pink-600 hover:bg-pink-800' });
-        options.push({ text: 'Leave it', icon: 'x', onClick: () => closeEvent() });
+        options.push({ text: 'そのままにする', icon: 'x', onClick: () => closeEvent() });
     } else if (eType === 'SKILL_DROP') {
-        title = 'Forgotten Tome';
+        title = 'わすれられた本';
         npcColor = 'text-indigo-400';
         npcIcon = 'book-open';
         const skill = SKILLS[Math.floor(Math.random() * SKILLS.length)];
         let sdesc = skill.description;
         skill.effectValues.forEach(v => sdesc = sdesc.replace('?', v));
         desc = `古い魔導書を見つけた。\n現在のスキルを忘れ、「${skill.name}」を習得する。\n\n【効果】 ${sdesc} (コスト: ${skill.cost})`;
-        options.push({ text: 'Learn', icon: 'book', onClick: () => {
+        options.push({ text: 'おぼえる', icon: 'book', onClick: () => {
             gameState.playerSkill = { ...skill, description: sdesc };
             closeEvent();
         }, colorClass: 'bg-indigo-900 text-indigo-200 border-indigo-600 hover:bg-indigo-800' });
-        options.push({ text: 'Leave it', icon: 'x', onClick: () => closeEvent() });
+        options.push({ text: 'そのままにする', icon: 'x', onClick: () => closeEvent() });
     } else if (eType === 'SKILL_UPGRADE') {
-        title = 'Skill Master';
+        title = 'わざの先生';
         npcColor = 'text-blue-400';
         npcIcon = 'graduation-cap';
         desc = '熟練の魔導士がいる。\n「君のスキル、少しだけ改良してあげよう」';
-        options.push({ text: 'Accept', icon: 'wrench', onClick: () => {
+        options.push({ text: 'うけとる', icon: 'wrench', onClick: () => {
             const cost = Math.max(0, gameState.playerSkill.cost + (gameState.pChar.skillCostBonus || 0));
             // コストが既に0なら効果量アップに切り替え
             if (cost > 0) gameState.pChar.skillCostBonus = (gameState.pChar.skillCostBonus || 0) - 1;
             else gameState.pChar.skillEffectBonus = (gameState.pChar.skillEffectBonus || 0) + 1;
             closeEvent();
         }, colorClass: 'bg-blue-900 text-blue-200 border-blue-600 hover:bg-blue-800' });
-        options.push({ text: 'Refuse', icon: 'x', onClick: () => closeEvent() });
+        options.push({ text: 'ことわる', icon: 'x', onClick: () => closeEvent() });
     } else if (eType === 'PAY_SKILL_UPGRADE') {
-        title = 'Mystic Blacksmith';
+        title = 'ふしぎなかじ屋';
         npcColor = 'text-orange-400';
         npcIcon = 'hammer';
         desc = `「コインを払えば、アンタのスキル『${gameState.playerSkill.name}』を強化してやるよ」`;
         const currentCost = Math.max(0, gameState.playerSkill.cost + (gameState.pChar.skillCostBonus || 0));
         if (currentCost > 0) {
-            options.push({ text: 'Cost Down', icon: 'arrow-down', disabled: gameState.gold < 50, onClick: () => {
+            options.push({ text: '使うあんこを減らす', icon: 'arrow-down', disabled: gameState.gold < 50, onClick: () => {
                 gameState.gold -= 50;
                 gameState.pChar.skillCostBonus = (gameState.pChar.skillCostBonus || 0) - 1;
                 updateUI();
                 closeEvent();
             }, colorClass: 'bg-orange-900 text-orange-200 border-orange-600 hover:bg-orange-800' });
         }
-        options.push({ text: 'Effect Boost', icon: 'arrow-up', disabled: gameState.gold < 30, onClick: () => {
+        options.push({ text: 'こうかを強くする', icon: 'arrow-up', disabled: gameState.gold < 30, onClick: () => {
             gameState.gold -= 30;
             updateUI();
             gameState.pChar.skillEffectBonus = (gameState.pChar.skillEffectBonus || 0) + 1;
             closeEvent();
         }, colorClass: 'bg-red-900 text-red-200 border-red-600 hover:bg-red-800' });
-        options.push({ text: 'Leave', icon: 'x', onClick: () => closeEvent() });
+        options.push({ text: '立ち去る', icon: 'x', onClick: () => closeEvent() });
     } else if (eType === 'SKILL_SELL') {
-        title = 'Skill Merchant';
+        title = 'わざの買い取り屋';
         npcColor = 'text-emerald-400';
         npcIcon = 'shopping-bag';
         desc = `「君のスキル『${gameState.playerSkill.name}』、なかなか良いものだ。60Gで買い取らせてくれないか？」\n（スキルを失います）`;
-        options.push({ text: 'Sell (60G)', icon: 'coins', onClick: () => {
+        options.push({ text: '売る（60G）', icon: 'coins', onClick: () => {
             gameState.gold += 60;
             updateUI();
             gameState.playerSkill = null;
             closeEvent();
         }, colorClass: 'bg-emerald-900 text-emerald-200 border-emerald-600 hover:bg-emerald-800' });
-        options.push({ text: 'Refuse', icon: 'x', onClick: () => closeEvent() });
+        options.push({ text: 'ことわる', icon: 'x', onClick: () => closeEvent() });
     } else if (eType === 'HIDDEN_TREASURE') {
-        title = 'Hidden Room';
+        title = 'かくし部屋';
         npcColor = 'text-yellow-400';
         npcIcon = 'key';
         desc = '隠し部屋を見つけた！どうやら宝箱があるようだ。';
-        options.push({ text: 'Open Chest', icon: 'package', onClick: () => {
+        options.push({ text: '宝箱をあける', icon: 'package', onClick: () => {
             closeEventScreen();
             showTreasure();
         }, colorClass: 'bg-yellow-900 text-yellow-200 border-yellow-600 hover:bg-yellow-800' });
-        options.push({ text: 'Leave', icon: 'x', onClick: () => closeEvent() });
+        options.push({ text: '立ち去る', icon: 'x', onClick: () => closeEvent() });
     } else if (eType === 'DISCOUNT_SHOP') {
-        title = 'Black Market';
+        title = 'やみ市';
         npcColor = 'text-purple-400';
         npcIcon = 'store';
         desc = '怪しげな商人を見つけた。「良い品を安く売るぜ...」';
-        options.push({ text: 'Trade', icon: 'shopping-cart', onClick: () => {
+        options.push({ text: 'とりひきする', icon: 'shopping-cart', onClick: () => {
             closeEventScreen();
             showShop(true);
         }, colorClass: 'bg-purple-900 text-purple-200 border-purple-600 hover:bg-purple-800' });
-        options.push({ text: 'Leave', icon: 'x', onClick: () => closeEvent() });
+        options.push({ text: '立ち去る', icon: 'x', onClick: () => closeEvent() });
     } else if (eType === 'WEAK_ENEMY') {
-        title = 'Sleeping Goblin';
+        title = 'ねむっているゴブリン';
         npcColor = 'text-lime-500';
         npcIcon = 'moon';
         desc = 'ゴブリンが居眠りをしている。';
-        options.push({ text: 'Sneak Attack', icon: 'sword', onClick: () => {
+        options.push({ text: 'こっそりこうげき', icon: 'sword', onClick: () => {
             closeEventScreen();
             gameState.nextBattleEffects = [{ type: 'DMG_REDUCE', amount: 999, turns: 1 }];
             setupBattleState();
         }, colorClass: 'bg-lime-900 text-lime-200 border-lime-600 hover:bg-lime-800' });
-        options.push({ text: 'Ignore', icon: 'footprints', onClick: () => closeEvent() });
+        options.push({ text: 'ほうっておく', icon: 'footprints', onClick: () => closeEvent() });
     } else if (eType === 'INVINCIBLE_BUFF') {
-        title = 'Aegis Blessing';
+        title = 'まもりの祝福';
         npcColor = 'text-sky-300';
         npcIcon = 'shield';
         desc = '女神の加護を得た！\n次の戦闘で開始から3ターンの間、受けるダメージを軽減する。';
-        options.push({ text: 'Accept', icon: 'check', onClick: () => {
+        options.push({ text: 'うけとる', icon: 'check', onClick: () => {
             if (!gameState.nextBattleEffects) gameState.nextBattleEffects = [];
             gameState.nextBattleEffects.push({ type: 'DMG_REDUCE', amount: 999, turns: 3 });
             closeEvent();
         }, colorClass: 'bg-sky-900 text-sky-200 border-sky-600 hover:bg-sky-800' });
     } else if (eType === 'ATK_BOOST_BUFF') {
-        title = 'Warrior\'s Blood';
+        title = '戦士の血';
         npcColor = 'text-rose-400';
         npcIcon = 'swords';
-        desc = '戦士の血が滾る！\n次の戦闘で開始から3ターンの間、攻撃力(ATK)が現在の2倍になる。';
-        options.push({ text: 'Accept', icon: 'check', onClick: () => {
+        desc = '戦士の血が滾る！\n次の戦闘で開始から3ターンの間、攻撃力が現在の2倍になる。';
+        options.push({ text: 'うけとる', icon: 'check', onClick: () => {
             if (!gameState.nextBattleEffects) gameState.nextBattleEffects = [];
             gameState.nextBattleEffects.push({ type: 'ATK_UP', amount: gameState.pChar.atk, turns: 3 });
             closeEvent();
         }, colorClass: 'bg-rose-900 text-rose-200 border-rose-600 hover:bg-rose-800' });
     } else if (eType === 'CHG_BOOST_BUFF') {
-        title = 'Mage\'s Insight';
+        title = 'まほうのひらめき';
         npcColor = 'text-purple-400';
         npcIcon = 'zap';
         desc = '魔導の真理を垣間見た！\n次の戦闘で開始から3ターンの間、チャージ効率が2倍になる。';
-        options.push({ text: 'Accept', icon: 'check', onClick: () => {
+        options.push({ text: 'うけとる', icon: 'check', onClick: () => {
             if (!gameState.nextBattleEffects) gameState.nextBattleEffects = [];
             gameState.nextBattleEffects.push({ type: 'CHGE_UP', amount: gameState.pChar.chgE, turns: 3 });
             closeEvent();
         }, colorClass: 'bg-purple-900 text-purple-200 border-purple-600 hover:bg-purple-800' });
     } else if (eType === 'ELITE_WARNING') {
-        title = 'Ominous Presence';
+        title = 'いやな気配';
         npcColor = 'text-red-600';
         npcIcon = 'skull';
         desc = '恐ろしい気配を感じる... この先には強敵が待ち構えているだろう。';
-        options.push({ text: 'Prepare', icon: 'shield', onClick: () => {
+        options.push({ text: 'そなえる', icon: 'shield', onClick: () => {
             if (!gameState.nextBattleEffects) gameState.nextBattleEffects = [];
             gameState.nextBattleEffects.push({ type: 'DMG_REDUCE', amount: 20, turns: 2 });
             closeEvent();
         }, colorClass: 'bg-red-900 text-red-200 border-red-600 hover:bg-red-800' });
     } else if (eType === 'TIME_LEAP') {
-        title = 'Time Distortion';
+        title = '時のゆがみ';
         npcColor = 'text-cyan-400';
         npcIcon = 'clock';
         desc = '時空の歪みを発見した。これを使えば少し前に戻れるかもしれない。';
-        options.push({ text: 'Leap (-2 Floors)', icon: 'rewind', onClick: () => {
+        options.push({ text: 'とびこす（2階もどる）', icon: 'rewind', onClick: () => {
             const target = findTimeLeapTarget();
             if (target) {
                 gameState.currentMapNode = target;
@@ -1803,43 +1798,43 @@ export function showEvent(nodeType = 'EVENT_SAFE', debugForceType = null) {
             }
             closeEvent();
         }, colorClass: 'bg-cyan-900 text-cyan-200 border-cyan-600 hover:bg-cyan-800' });
-        options.push({ text: 'Ignore', icon: 'x', onClick: () => closeEvent() });
+        options.push({ text: 'ほうっておく', icon: 'x', onClick: () => closeEvent() });
     } else if (eType === 'WEAK_BOSS') {
-        title = 'Injured Beast';
+        title = 'ケガをしたけもの';
         npcColor = 'text-rose-300';
         npcIcon = 'bug';
         desc = '手負いの魔物がいる。弱っているようだが...';
-        options.push({ text: 'Attack', icon: 'sword', onClick: () => {
+        options.push({ text: 'こうげきする', icon: 'sword', onClick: () => {
             closeEventScreen();
             gameState.nextBattleMod = 'WEAK_BOSS';
             setupBattleState();
         }, colorClass: 'bg-rose-900 text-rose-200 border-rose-600 hover:bg-rose-800' });
-        options.push({ text: 'Leave', icon: 'footprints', onClick: () => closeEvent() });
+        options.push({ text: '立ち去る', icon: 'footprints', onClick: () => closeEvent() });
     } else if (eType === 'STRONG_BOSS') {
-        title = 'Enraged Beast';
+        title = 'おこったけもの';
         npcColor = 'text-red-700';
         npcIcon = 'flame';
         desc = '怒り狂う強大な魔物がいる！倒せば莫大な報酬が手に入るだろう。';
-        options.push({ text: 'Challenge', icon: 'swords', onClick: () => {
+        options.push({ text: 'いどむ', icon: 'swords', onClick: () => {
             closeEventScreen();
             gameState.nextBattleMod = 'STRONG_BOSS';
             setupBattleState();
         }, colorClass: 'bg-red-900 text-red-200 border-red-600 hover:bg-red-800' });
-        options.push({ text: 'Flee', icon: 'footprints', onClick: () => closeEvent() });
+        options.push({ text: 'にげる', icon: 'footprints', onClick: () => closeEvent() });
     } else if (eType === 'CURSED_TREASURE') {
-        title = 'Cursed Chest';
+        title = 'のろいの宝箱';
         npcColor = 'text-purple-600';
         npcIcon = 'package-x';
         desc = '禍々しいオーラを放つ宝箱がある。\n開けると強力な呪いを受けるが、中身は期待できそうだ。';
-        options.push({ text: 'Open (-3 HP)', icon: 'key', onClick: () => {
+        options.push({ text: 'あける（体力-3）', icon: 'key', onClick: () => {
             gameState.pHP = Math.max(1, gameState.pHP - 3);
             updateUI();
             closeEventScreen();
             showTreasure(true);
         }, colorClass: 'bg-purple-900 text-purple-200 border-purple-600 hover:bg-purple-800' });
-        options.push({ text: 'Leave it', icon: 'x', onClick: () => closeEvent() });
+        options.push({ text: 'そのままにする', icon: 'x', onClick: () => closeEvent() });
     } else if (eType === 'LEGEND_TREASURE') {
-        title = 'Legendary Shrine';
+        title = '伝説のほこら';
         npcColor = 'text-amber-500';
         npcIcon = 'crown';
         const legends = SKILLS.filter(s => s.rarity === 'LEGENDARY');
@@ -1847,29 +1842,29 @@ export function showEvent(nodeType = 'EVENT_SAFE', debugForceType = null) {
         let sdesc = skill.description;
         skill.effectValues.forEach(v => sdesc = sdesc.replace('?', v));
         desc = `黄金に輝く祠がある。\n伝説のスキル「${skill.name}」を習得できる。\n（現在のスキルは上書きされます）\n\n【効果】 ${sdesc} (コスト: ${skill.cost})`;
-        options.push({ text: 'Learn', icon: 'star', onClick: () => {
+        options.push({ text: 'おぼえる', icon: 'star', onClick: () => {
             gameState.playerSkill = { ...skill, description: sdesc };
             closeEvent();
         }, colorClass: 'bg-amber-900 text-amber-200 border-amber-600 hover:bg-amber-800' });
-        options.push({ text: 'Leave', icon: 'x', onClick: () => closeEvent() });
+        options.push({ text: '立ち去る', icon: 'x', onClick: () => closeEvent() });
     } else if (eType === 'STATUE_GREET') {
-        title = 'Mysterious Statue';
+        title = 'ふしぎな石像';
         npcColor = 'text-slate-400';
         npcIcon = 'castle';
         desc = '古びた石像がぽつんと置かれている。';
-        options.push({ text: 'Touch', icon: 'hand', onClick: () => {
-            setupEventScreen('Mysterious Statue', '「こんにちは」\n\n石像が喋った！…が、それ以外は何も起こらなかった。', 'castle', 'text-slate-400', [
+        options.push({ text: 'さわる', icon: 'hand', onClick: () => {
+            setupEventScreen('ふしぎな石像', '「こんにちは」\n\n石像が喋った！…が、それ以外は何も起こらなかった。', 'castle', 'text-slate-400', [
                 { text: '...', icon: 'more-horizontal', onClick: () => closeEvent() }
             ]);
         } });
     } else if (eType === 'STATUE_BLESSING') {
-        title = 'Miracle Statue';
+        title = 'きせきの石像';
         npcColor = 'text-yellow-300';
         npcIcon = 'sun';
         desc = '神々しいオーラを放つ石像が置かれている。';
-        options.push({ text: 'Touch', icon: 'hand', onClick: () => {
-            setupEventScreen('Miracle Statue', '「こんにちは、今日はいい日だね」\n\n石像が喋ると同時に、身体に強大な力がみなぎってきた！\n（次の戦闘で最初の3ターン：ダメージ無効化＆ATK2倍＆ChgE2倍）', 'sun', 'text-yellow-300', [
-                { text: 'Receive', icon: 'check', onClick: () => {
+        options.push({ text: 'さわる', icon: 'hand', onClick: () => {
+            setupEventScreen('きせきの石像', '「こんにちは、今日はいい日だね」\n\n石像が喋ると同時に、身体に強大な力がみなぎってきた！\n（次の戦闘で最初の3ターン：ダメージ無効化＆攻撃力2倍＆ためる量2倍）', 'sun', 'text-yellow-300', [
+                { text: 'うけとる', icon: 'check', onClick: () => {
                     if (!gameState.nextBattleEffects) gameState.nextBattleEffects = [];
                     gameState.nextBattleEffects.push({ type: 'DMG_REDUCE', amount: 999, turns: 3 });
                     gameState.nextBattleEffects.push({ type: 'ATK_UP', amount: gameState.pChar.atk, turns: 3 });
@@ -1880,19 +1875,19 @@ export function showEvent(nodeType = 'EVENT_SAFE', debugForceType = null) {
         } });
     } else {
         // Fallback for unhandled event
-        options.push({ text: 'Close', onClick: () => closeEvent() });
+        options.push({ text: 'とじる', onClick: () => closeEvent() });
     }
 
     setupEventScreen(title, desc, npcIcon, npcColor, options);
 }
 
 export function handleTreasureRoom() {
-    setupEventScreen('Treasure Room', '豪華な宝箱が置かれている。\n開けてみるか？', 'package', 'text-yellow-400', [
-        { text: 'Open', icon: 'key', onClick: () => {
+    setupEventScreen('宝の部屋', '豪華な宝箱が置かれている。\n開けてみるか？', 'package', 'text-yellow-400', [
+        { text: 'あける', icon: 'key', onClick: () => {
             closeEventScreen();
             showTreasure();
         }, colorClass: 'bg-yellow-900 text-yellow-200 border-yellow-600 hover:bg-yellow-800' },
-        { text: 'Leave', icon: 'footprints', onClick: () => {
+        { text: '立ち去る', icon: 'footprints', onClick: () => {
             closeEventScreen();
             showMap();
         } }
@@ -1901,23 +1896,23 @@ export function handleTreasureRoom() {
 
 export function handleShopRoom(isDiscount = false) {
     if (isDiscount) {
-        setupEventScreen('Black Market', '怪しい商人がこちらを見ている。\n「良い品を安く売るぜ...」', 'store', 'text-purple-400', [
-            { text: 'Trade', icon: 'shopping-cart', onClick: () => {
+        setupEventScreen('やみ市', '怪しい商人がこちらを見ている。\n「良い品を安く売るぜ...」', 'store', 'text-purple-400', [
+            { text: 'とりひきする', icon: 'shopping-cart', onClick: () => {
                 closeEventScreen();
                 showShop(true);
             }, colorClass: 'bg-purple-900 text-purple-200 border-purple-600 hover:bg-purple-800' },
-            { text: 'Leave', icon: 'footprints', onClick: () => {
+            { text: '立ち去る', icon: 'footprints', onClick: () => {
                 closeEventScreen();
                 showMap();
             } }
         ]);
     } else {
-        setupEventScreen('Merchant', '商人がこちらを見ている。\n「なにか買っていくかい？」', 'store', 'text-blue-400', [
-            { text: 'Look', icon: 'shopping-cart', onClick: () => {
+        setupEventScreen('お店', '商人がこちらを見ている。\n「なにか買っていくかい？」', 'store', 'text-blue-400', [
+            { text: '見る', icon: 'shopping-cart', onClick: () => {
                 closeEventScreen();
                 showShop(false);
             }, colorClass: 'bg-blue-900 text-blue-200 border-blue-600 hover:bg-blue-800' },
-            { text: 'Leave', icon: 'footprints', onClick: () => {
+            { text: '立ち去る', icon: 'footprints', onClick: () => {
                 closeEventScreen();
                 showMap();
             } }
@@ -1946,9 +1941,9 @@ export function showTreasure(forceSkillPhase = false, opts = {}) {
     const header = document.createElement('div');
     header.className = 'w-full text-center mb-6 mt-4';
     if (forceSkillPhase) {
-        header.innerHTML = '<h2 class="text-3xl font-black font-orbitron italic tracking-widest uppercase mb-1 drop-shadow-md text-amber-400">Ultimate Skill Unlocked</h2><p class="text-white font-bold text-sm leading-tight drop-shadow-md">BOSS REWARD: CHOOSE A HIGH-RANK SKILL</p>';
+        header.innerHTML = '<h2 class="text-3xl font-black font-orbitron italic tracking-widest uppercase mb-1 drop-shadow-md text-amber-400">とっておきのわざ</h2><p class="text-white font-bold text-sm leading-tight drop-shadow-md">ボスをたおしたごほうび。強いわざを1つえらんでね</p>';
     } else {
-        header.innerHTML = '<h2 class="text-3xl font-black font-orbitron italic tracking-widest uppercase mb-1 drop-shadow-md text-amber-400">Choose Your Reward</h2><p class="text-white font-bold text-sm leading-tight drop-shadow-md">Select one of three options</p>';
+        header.innerHTML = '<h2 class="text-3xl font-black font-orbitron italic tracking-widest uppercase mb-1 drop-shadow-md text-amber-400">ごほうびをえらぶ</h2><p class="text-white font-bold text-sm leading-tight drop-shadow-md">3つの中から1つえらんでね</p>';
     }
     cardsContainer.appendChild(header);
 
@@ -1976,19 +1971,19 @@ export function showTreasure(forceSkillPhase = false, opts = {}) {
                     borderColor = 'border-blue-500';
                     textColor = 'text-blue-300';
                     iconColor = 'text-blue-400';
-                    title += ' <span class="text-[10px] bg-blue-900/50 text-blue-300 px-1 rounded border border-blue-500/50 align-middle">RARE</span>';
+                    title += ' <span class="text-[10px] bg-blue-900/50 text-blue-300 px-1 rounded border border-blue-500/50 align-middle">レア</span>';
                     break;
                 case 'EPIC':
                     borderColor = 'border-purple-500';
                     textColor = 'text-purple-300';
                     iconColor = 'text-purple-400';
-                    title += ' <span class="text-[10px] bg-purple-900/50 text-purple-300 px-1 rounded border border-purple-500/50 align-middle">EPIC</span>';
+                    title += ' <span class="text-[10px] bg-purple-900/50 text-purple-300 px-1 rounded border border-purple-500/50 align-middle">すごい</span>';
                     break;
                 case 'LEGENDARY':
                     borderColor = 'border-amber-500';
                     textColor = 'text-amber-300';
                     iconColor = 'text-amber-400';
-                    title += ' <span class="text-[10px] bg-amber-900/50 text-amber-300 px-1 rounded border border-amber-500/50 align-middle">LEGENDARY</span>';
+                    title += ' <span class="text-[10px] bg-amber-900/50 text-amber-300 px-1 rounded border border-amber-500/50 align-middle">でんせつ</span>';
                     break;
             }
 
@@ -2067,8 +2062,8 @@ export function showShop(isDiscount = false) {
     const shopItems = [];
     shopItems.push({
         id: 'heal',
-        name: 'HP Potion',
-        desc: 'HPを全回復する',
+        name: '回復のくすり',
+        desc: '体力を全回復する',
         cost: isDiscount ? 10 : 20,
         icon: 'heart',
         action: () => {
@@ -2088,7 +2083,7 @@ export function showShop(isDiscount = false) {
 
         shopItems.push({
             id: merit.id,
-            name: 'Enhancement',
+            name: 'パワーアップ',
             desc: `+ ${merit.text.replace('$V', val)}`,
             cost: baseCost,
             icon: 'gem',
@@ -2107,7 +2102,7 @@ export function showShop(isDiscount = false) {
             const ic = card.querySelector('i, svg');
             if (ic) ic.setAttribute('class', `w-12 h-12 ${iconColor}`);
             const costEl = card.querySelector('.shop-cost');
-            if (costEl && item.sold) costEl.innerText = 'SOLD';
+            if (costEl && item.sold) costEl.innerText = '売り切れ';
         });
     };
 
@@ -2186,19 +2181,19 @@ export function resumeGame() {
             document.getElementById('current-floor-val').innerText = String(gameState.floor);
             const isBoss = !!(gameState.currentBattle && gameState.currentBattle.isBoss);
             const bossIn = BOSS_INTERVAL - ((gameState.floor - 1) % BOSS_INTERVAL);
-            document.getElementById('boss-in-val').innerText = isBoss ? 'BOSS' : String(bossIn);
+            document.getElementById('boss-in-val').innerText = isBoss ? 'いま' : String(bossIn);
 
-            let badgeText = `FLOOR ${gameState.floor}`;
+            let badgeText = `${gameState.floor}階`;
             let badgeClass = 'bg-slate-700';
 
             if (gameState.floor === 0) {
-                badgeText = 'START';
+                badgeText = 'スタート';
                 badgeClass = 'bg-amber-600';
             } else if (isBoss) {
-                badgeText = 'BOSS';
+                badgeText = 'ボス';
                 badgeClass = 'bg-purple-600 animate-pulse';
             } else if (gameState.cpu.id === TREASURE_MONSTER.id) {
-                badgeText = 'TREASURE';
+                badgeText = 'たからばこ';
                 badgeClass = 'bg-amber-600';
             }
 
@@ -2206,7 +2201,7 @@ export function resumeGame() {
             badge.classList.add(...badgeClass.split(' '));
             badge.classList.remove('hidden');
         } else {
-            badge.innerText = gameState.aiLevel;
+            badge.innerText = AI_LEVEL_LABELS[gameState.aiLevel] || gameState.aiLevel;
             badge.classList.add('bg-rose-600');
             badge.classList.remove('hidden');
         }
@@ -2231,9 +2226,9 @@ export function resumeGame() {
         document.getElementById('btn-ready').classList.remove('hidden');
         
         if (gameState.turn > 1) {
-            setMessage("Command Select");
+            setMessage("行動をえらんでね");
         } else {
-            setMessage(isBoss ? "WARNING: BOSS ENCOUNTER" : "Command Select");
+            setMessage(isBoss ? "ボスがあらわれた！" : "行動をえらんでね");
         }
         lucide.createIcons();
 

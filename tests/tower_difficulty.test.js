@@ -41,7 +41,7 @@ describe('Tower Difficulty Logic', () => {
 
             // Hard should have more traits than Easy
             expect(hard.cpu.name.length).toBeGreaterThan(easy.cpu.name.length);
-            expect(easy.cpu.name).toBe('Normal');
+            expect(easy.cpu.name).toBe('ノーマル');
             expect(hard.cpu.name).toContain('迅雷の');
 
             spy.mockRestore();

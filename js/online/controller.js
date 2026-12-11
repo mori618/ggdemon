@@ -331,7 +331,7 @@ function beginQueue() {
 
     showOnlineScreen('searching');
     setNotice('');
-    $('online-search-mode').innerText = st.mode === MATCH_MODES.RANKED ? 'RANKED MATCH' : 'RANDOM MATCH';
+    $('online-search-mode').innerText = st.mode === MATCH_MODES.RANKED ? 'レート戦' : 'だれかと対戦';
     $('online-search-status').innerText = '対戦相手を探しています…';
     const started = Date.now();
     const tick = () => { $('online-search-time').innerText = `${Math.floor((Date.now() - started) / 1000)}s`; };
@@ -438,8 +438,8 @@ function startBattle(info) {
     $('player-name-label').innerText = info.you.name;
     $('cpu-name-label').innerText = info.opp.name;
     const badge = $('cpu-level-badge');
-    badge.innerText = info.mode === MATCH_MODES.RANKED ? `RATE ${info.opp.rating}`
-        : info.mode === MATCH_MODES.CASUAL ? 'RANDOM' : 'FRIEND';
+    badge.innerText = info.mode === MATCH_MODES.RANKED ? `レート ${info.opp.rating}`
+        : info.mode === MATCH_MODES.CASUAL ? 'だれかと' : '友だち';
 
     renderSeries(info.series || null);
     sound.playSE('ready');
@@ -466,7 +466,7 @@ function pump() {
     stopTurnTimer();
     hideWaitPanel();
     gameState.selectedCmd = t.you;
-    lockCommands(t.auto ? 'TIME UP!' : 'BATTLE!!');
+    lockCommands(t.auto ? '時間切れ！' : '勝負！');
     executeTurn(t.you, t.opp);
 }
 
@@ -500,11 +500,11 @@ function submitMove(move) {
 function describe(result, reason) {
     const win = result === RESULTS.WIN;
     switch (reason) {
-        case END_REASONS.KO: return win ? 'ENEMY DESTROYED' : 'HP EXHAUSTED';
-        case END_REASONS.CHARGE: return win ? 'CHARGED UP' : 'OPPONENT CHARGED UP';
-        case END_REASONS.DOUBLE_KO: return 'DOUBLE K.O.';
-        case END_REASONS.DOUBLE_CHARGE: return 'SIMULTANEOUS CHARGE';
-        case END_REASONS.TURN_LIMIT: return 'TURN LIMIT';
+        case END_REASONS.KO: return win ? 'あいての体力を0にした' : '体力が0になった';
+        case END_REASONS.CHARGE: return win ? 'あんこがたまった' : 'あいてのあんこがたまった';
+        case END_REASONS.DOUBLE_KO: return 'あいうち';
+        case END_REASONS.DOUBLE_CHARGE: return '同時にあんこがたまった';
+        case END_REASONS.TURN_LIMIT: return 'ターンの上限';
         case END_REASONS.FORFEIT: return win ? '相手が降参しました' : '降参しました';
         case END_REASONS.TIMEOUT: return win ? '相手が時間切れになりました' : '時間切れになりました';
         case END_REASONS.DISCONNECT: return win ? '相手の接続が切れました' : '接続が切れました';
@@ -551,7 +551,7 @@ function showResult(title, desc, result, rating) {
     else if (result === RESULTS.LOSE) sound.playSE('defeat');
 
     const tit = $('result-title');
-    tit.innerText = title;
+    tit.innerText = ({ VICTORY: 'かち', DEFEAT: 'まけ', DRAW: 'ひきわけ', 'NO CONTEST': '勝負なし' })[title] || title;
     tit.className = `text-5xl font-black italic font-orbitron mb-2 uppercase tracking-tighter drop-shadow-lg z-10 ${result === RESULTS.WIN ? 'text-emerald-400' : result === RESULTS.LOSE ? 'text-rose-500' : 'text-white'}`;
     $('result-desc').innerText = desc;
 
@@ -677,7 +677,7 @@ const handlers = {
             gameState.isProc = false;
             gameState.selectedCmd = null;
             $('command-wrapper').classList.remove('ui-hidden');
-            setMessage('Command Select');
+            setMessage('行動をえらんでね');
             updateUI();
         }
     }),
@@ -894,7 +894,7 @@ export const online = {
         if (st.kind === 'server') {
             beginQueue();
         } else if (st.kind === 'p2p' && st.session) {
-            $('select-title').innerText = 'Waiting for Opponent...';
+            $('select-title').innerText = 'あいてを待っています…';
             $('char-grid').classList.add('pointer-events-none', 'opacity-50');
             st.session.pickCharacter(charId);
         }

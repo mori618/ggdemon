@@ -1,9 +1,16 @@
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap');
 
 body {
     font-family: 'Noto Sans JP', sans-serif;
-    background-color: #020617;
-    color: #f8fafc;
+    background-color: #e8955a;
+    /* 夕焼け空 + 提灯の灯り */
+    background-image:
+        radial-gradient(ellipse 70% 40% at 50% -5%, rgba(255, 236, 170, 0.75), transparent 70%),
+        radial-gradient(circle at 8% 14%, rgba(255, 120, 70, 0.35), transparent 30%),
+        radial-gradient(circle at 92% 14%, rgba(255, 120, 70, 0.35), transparent 30%),
+        linear-gradient(180deg, #ffd08a 0%, #f6a35f 40%, #e0824a 100%);
+    background-attachment: fixed;
+    color: #fdf7ec;
     overflow: hidden;
     height: 100vh;
     display: flex;
@@ -12,11 +19,16 @@ body {
 }
 
 .font-orbitron {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Dela Gothic One', 'Noto Sans JP', sans-serif;
+    letter-spacing: 0.02em;
 }
 
 .title-glow {
-    text-shadow: 0 0 20px rgba(52, 211, 153, 0.4), 0 0 40px rgba(14, 165, 233, 0.2);
+    /* 焦げ茶のふち取り（文字が背景のグラデーションで塗られているため filter で作る） */
+    filter:
+        drop-shadow(2.5px 0 0 #7e4520) drop-shadow(-2.5px 0 0 #7e4520)
+        drop-shadow(0 2.5px 0 #7e4520) drop-shadow(0 -2.5px 0 #7e4520)
+        drop-shadow(0 5px 0 rgba(90, 45, 18, 0.5));
     animation: glow-pulse 3s infinite ease-in-out;
 }
 
@@ -42,15 +54,16 @@ body {
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(126, 69, 32, 0.25);
+    border: 1px solid rgba(126, 69, 32, 0.45);
     transition: all 0.3s ease;
 }
 
 .energy-active {
-    background-color: #fbbf24 !important;
-    box-shadow: 0 0 10px #fbbf24;
-    border-color: white;
+    background: url('../taiyaki/t1.webp') center / 130% no-repeat !important;
+    border-color: transparent !important;
+    filter: drop-shadow(0 0 4px rgba(255, 170, 60, 0.9));
+    transform: scale(1.35);
 }
 
 .command-btn {
@@ -68,8 +81,8 @@ body {
 }
 
 .btn-charge {
-    background-color: #064e3b;
-    color: #34d399;
+    background-color: #1d8a63;
+    color: #d1fae5;
 }
 
 .btn-charge.selected {
@@ -81,8 +94,8 @@ body {
 }
 
 .btn-attack {
-    background-color: #450a0a;
-    color: #fb7185;
+    background-color: #b9343c;
+    color: #ffe4e6;
 }
 
 .btn-attack.selected {
@@ -94,8 +107,8 @@ body {
 }
 
 .btn-guard {
-    background-color: #082f49;
-    color: #38bdf8;
+    background-color: #2378b0;
+    color: #e0f2fe;
 }
 
 .btn-guard.selected {
@@ -107,8 +120,8 @@ body {
 }
 
 .btn-skill {
-    background-color: #4a044e;
-    color: #f0abfc;
+    background-color: #8e2c9b;
+    color: #fae8ff;
 }
 
 .btn-skill.selected {
@@ -134,7 +147,7 @@ body {
     position: absolute;
     top: 6px;
     right: 6px;
-    background: #000;
+    background: #5a2a10;
     min-width: 26px;
     height: 26px;
     display: flex;
@@ -143,7 +156,7 @@ body {
     border-radius: 50%;
     font-size: 12px;
     font-weight: 900;
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Dela Gothic One', 'Noto Sans JP', sans-serif;
     border: 2px solid rgba(255, 255, 255, 0.4);
     z-index: 20;
     color: #fff;
@@ -165,7 +178,7 @@ body {
     border-radius: 12px;
     font-size: 11px;
     font-weight: 900;
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Dela Gothic One', 'Noto Sans JP', sans-serif;
     border: 1px solid rgba(255, 255, 255, 0.2);
     margin-top: 10px;
     margin-bottom: 8px;
@@ -178,7 +191,7 @@ body {
 }
 
 .battle-dialog {
-    background: #000;
+    background: #5a2a10;
     border: 3px solid #fff;
     padding: 20px 30px;
     border-radius: 24px;
@@ -336,7 +349,7 @@ body {
 }
 
 .streak-badge {
-    background: linear-gradient(to right, #ef4444, #f59e0b);
+    background: linear-gradient(to right, #b91c1c, #b45309);
     padding: 2px 10px;
     border-radius: 20px;
     font-weight: 900;
@@ -350,7 +363,7 @@ body {
     text-align: center;
     font-size: 10px;
     font-weight: 900;
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Dela Gothic One', 'Noto Sans JP', sans-serif;
     color: #fff;
     opacity: 0.8;
     letter-spacing: 0.1em;
@@ -361,7 +374,7 @@ body {
     position: fixed;
     inset: 0;
     z-index: 500;
-    background: #020617;
+    background: linear-gradient(180deg, #ffd08a 0%, #f6a35f 40%, #e0824a 100%);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     display: none;
@@ -382,19 +395,20 @@ body {
 }
 
 .rule-card {
-    background: rgba(15, 23, 42, 0.8);
-    border-left: 4px solid #38bdf8;
+    background: rgba(135, 77, 34, 0.92);
+    border-left: 4px solid #fde68a;
     padding: 16px;
     border-radius: 0 12px 12px 0;
     margin-bottom: 20px;
 }
+
 
 .vol-slider {
     -webkit-appearance: none;
     appearance: none;
     width: 100%;
     height: 6px;
-    background: #1e293b;
+    background: #5a2a10;
     border-radius: 5px;
     outline: none;
 }
@@ -412,10 +426,12 @@ body {
 
 .level-btn {
     flex: 1;
-    padding: 16px;
+    min-width: 0;
+    padding: 14px 4px;
+    font-size: clamp(11px, 3.4vw, 16px);
     border-radius: 12px;
     font-weight: 900;
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Dela Gothic One', 'Noto Sans JP', sans-serif;
     transition: all 0.2s;
     border: 2px solid transparent;
 }
@@ -471,7 +487,7 @@ body {
 
 .damage-number {
     position: absolute;
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Dela Gothic One', 'Noto Sans JP', sans-serif;
     font-weight: 900;
     font-size: 2rem;
     color: #fff;
@@ -776,10 +792,10 @@ body {
     width: 3.25rem; height: 3.25rem;
     display: flex; align-items: center; justify-content: center;
     border-radius: 9999px;
-    background: rgba(15, 23, 42, 0.9);
+    background: rgba(90, 45, 18, 0.9);
     border: 3px solid #334155;
     color: #fff;
-    font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 1.25rem;
+    font-family: 'Dela Gothic One', 'Noto Sans JP', sans-serif; font-weight: 900; font-size: 1.25rem;
     box-shadow: 0 0 18px rgba(56, 189, 248, 0.15);
     transition: border-color .2s, color .2s;
 }
@@ -793,7 +809,7 @@ body {
 .online-wait-card {
     display: flex; flex-direction: column; align-items: center;
     padding: 1.1rem 2rem;
-    background: rgba(15, 23, 42, 0.92);
+    background: rgba(90, 45, 18, 0.92);
     border: 2px solid #334155;
     border-radius: 1.5rem;
     box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
@@ -803,7 +819,7 @@ body {
 .online-wait-cmd {
     width: 3.25rem; height: 3.25rem; margin-bottom: .6rem;
     display: flex; align-items: center; justify-content: center;
-    border-radius: .9rem; background: #1e293b; color: #fff;
+    border-radius: .9rem; background: #874d22; color: #fff;
     animation: waitBob 1.6s ease-in-out infinite;
 }
 @keyframes waitBob { 50% { transform: translateY(-3px); } }
@@ -856,4 +872,1111 @@ body {
 @keyframes jumbo-grow {
     0% { transform: scaleX(0); opacity: 0; }
     100% { transform: scaleX(1); opacity: 1; }
+}
+
+
+/* =========================================================================
+   屋台・夜の縁日テーマ
+   ========================================================================= */
+
+/* 木の板パネル: 焦げ茶の背景に木目を重ねる */
+.bg-slate-800,
+.bg-slate-900,
+.bg-slate-950,
+[class*="bg-slate-800\/"],
+[class*="bg-slate-900\/"] {
+    background-image:
+        repeating-linear-gradient(92deg,
+            rgba(255, 220, 170, 0.035) 0px, rgba(255, 220, 170, 0.035) 2px,
+            transparent 2px, transparent 9px,
+            rgba(0, 0, 0, 0.06) 9px, rgba(0, 0, 0, 0.06) 11px,
+            transparent 11px, transparent 23px);
+}
+
+/* 枠線は焼き色 */
+[class*="border-slate-7"],
+[class*="border-slate-8"] {
+    border-color: rgba(126, 69, 32, 0.45);
+}
+
+/* のれん */
+.yatai-noren {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(92vw, 420px);
+    height: 46px;
+    display: flex;
+    gap: 3px;
+    pointer-events: none;
+}
+.yatai-noren span {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #d9473a 0%, #b8352b 100%);
+    color: #fdf7ec;
+    font-family: 'Dela Gothic One', 'Noto Sans JP', sans-serif;
+    font-size: 20px;
+    border-radius: 0 0 6px 6px;
+    box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.18), 0 4px 10px rgba(0, 0, 0, 0.4);
+    border-top: 6px solid #7e4520;
+    transform-origin: top center;
+    animation: noren-sway 4s ease-in-out infinite;
+}
+.yatai-noren span:nth-child(2) { animation-delay: 0.3s; }
+.yatai-noren span:nth-child(3) { animation-delay: 0.6s; }
+.yatai-noren span:nth-child(4) { animation-delay: 0.9s; }
+@keyframes noren-sway {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(1.2deg); }
+}
+
+/* 提灯 */
+.yatai-lantern {
+    position: absolute;
+    top: 58px;
+    width: 38px;
+    height: 50px;
+    border-radius: 45% / 40%;
+    background:
+        repeating-linear-gradient(180deg, transparent 0 9px, rgba(0, 0, 0, 0.18) 9px 10px),
+        radial-gradient(circle at 50% 45%, #ff8a4c 0%, #e0442a 55%, #a3221a 100%);
+    box-shadow: 0 0 28px rgba(255, 110, 50, 0.65), 0 0 60px rgba(255, 90, 40, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1a0f0a;
+    font-family: 'Dela Gothic One', 'Noto Sans JP', sans-serif;
+    font-size: 16px;
+    pointer-events: none;
+    animation: lantern-swing 3.2s ease-in-out infinite;
+    transform-origin: top center;
+}
+.yatai-lantern::before,
+.yatai-lantern::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 26px;
+    height: 6px;
+    background: #2a1b0f;
+    border-radius: 2px;
+}
+.yatai-lantern::before { top: -4px; }
+.yatai-lantern::after { bottom: -4px; }
+.yatai-lantern-l { left: 14px; }
+.yatai-lantern-r { right: 14px; animation-delay: 0.8s; }
+@keyframes lantern-swing {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+}
+
+/* タイトル横のたい焼き */
+.title-taiyaki {
+    position: absolute;
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+    animation: taiyaki-bob 2.6s ease-in-out infinite;
+}
+.title-taiyaki-l { left: -48px; bottom: 6px; transform: scaleX(-1); }
+.title-taiyaki-r { right: -46px; top: -34px; animation-delay: 1.3s; }
+@keyframes taiyaki-bob {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -6px; }
+}
+
+/* 対戦カード: 提灯の灯りが当たっている感じ */
+#player-card,
+#cpu-card {
+    box-shadow: inset 0 0 30px rgba(255, 230, 170, 0.18), 0 8px 18px rgba(126, 69, 32, 0.35);
+}
+
+/* 画面の地は夕焼け（木目パネルより優先） */
+body.bg-slate-950,
+.fixed.inset-0.bg-slate-950 {
+    background-color: #e8955a;
+    background-image:
+        radial-gradient(ellipse 70% 40% at 50% -5%, rgba(255, 236, 170, 0.75), transparent 70%),
+        radial-gradient(circle at 8% 14%, rgba(255, 120, 70, 0.35), transparent 30%),
+        radial-gradient(circle at 92% 14%, rgba(255, 120, 70, 0.35), transparent 30%),
+        linear-gradient(180deg, #ffd08a 0%, #f6a35f 40%, #e0824a 100%);
+    background-attachment: fixed;
+}
+
+/* 夕焼けの地に直接のる文字は焦げ茶 */
+.on-sky {
+    color: #6b3519;
+    text-shadow: 0 1px 0 rgba(255, 240, 210, 0.7);
+}
+
+/* 焼き色パネルの上で読めるように、濃い背景向けだった差し色の文字を淡い色に寄せる */
+html body .text-sky-300,
+html body .text-sky-400,
+html body .text-sky-500 { color: #bae6fd; }
+html body .text-emerald-300,
+html body .text-emerald-400,
+html body .text-emerald-500 { color: #a7f3d0; }
+html body .text-amber-300,
+html body .text-amber-400,
+html body .text-amber-500 { color: #fde68a; }
+html body .text-rose-300,
+html body .text-rose-400,
+html body .text-rose-500 { color: #fecdd3; }
+html body .text-yellow-300,
+html body .text-yellow-400,
+html body .text-yellow-500 { color: #fef08a; }
+html body .text-purple-300,
+html body .text-purple-400,
+html body .text-purple-500 { color: #e9d5ff; }
+html body .text-blue-300,
+html body .text-blue-400,
+html body .text-blue-500 { color: #bfdbfe; }
+html body .text-red-300,
+html body .text-red-400,
+html body .text-red-500 { color: #fecaca; }
+html body .text-lime-300,
+html body .text-lime-400,
+html body .text-lime-500 { color: #d9f99d; }
+html body .text-indigo-300,
+html body .text-indigo-400,
+html body .text-indigo-500 { color: #c7d2fe; }
+html body .text-pink-300,
+html body .text-pink-400,
+html body .text-pink-500 { color: #fbcfe8; }
+html body .text-orange-300,
+html body .text-orange-400,
+html body .text-orange-500 { color: #fed7aa; }
+html body .text-fuchsia-300,
+html body .text-fuchsia-400,
+html body .text-fuchsia-500 { color: #f5d0fe; }
+html body .text-cyan-300,
+html body .text-cyan-400,
+html body .text-cyan-500 { color: #a5f3fc; }
+html body .text-teal-300,
+html body .text-teal-400,
+html body .text-teal-500 { color: #99f6e4; }
+html body .text-green-300,
+html body .text-green-400,
+html body .text-green-500 { color: #bbf7d0; }
+
+/* 夕焼けの地に直接のる表示 */
+/* 夕焼けの地にのる見出し（Manual / Online Battle） */
+html body .sky-heading {
+    color: #6b3519;
+    text-shadow: 0 1px 0 rgba(255, 240, 210, 0.7);
+}
+
+html body .hp-text {
+    color: #5a2a10;
+    text-shadow: 0 1px 0 rgba(255, 240, 210, 0.7);
+}
+html body #game-message {
+    color: #fffaf2;
+    text-shadow:
+        2px 0 0 #6b3519, -2px 0 0 #6b3519, 0 2px 0 #6b3519, 0 -2px 0 #6b3519,
+        0 3px 6px rgba(90, 45, 18, 0.5);
+}
+
+#tutorial-screen h3 {
+    color: #6b3519;
+    text-shadow: 0 1px 0 rgba(255, 240, 210, 0.7);
+}
+
+/* 半透明のパネルは夕焼けの上だと薄く見えるので、焼き色をしっかり乗せる */
+html body [class*="bg-slate-900/"],
+html body [class*="bg-slate-800/"] {
+    background-color: rgba(135, 77, 34, 0.9);
+}
+
+/* 行動の出し合い（VS）: 夕焼けの上でも読めるよう焼き色の板に載せる */
+html body .battle-dialog-card {
+    background: rgba(90, 45, 18, 0.9);
+    border: 3px solid #fde68a;
+    border-radius: 24px;
+    padding: 16px 24px;
+    gap: 1.25rem;
+    box-shadow: 0 10px 30px rgba(90, 45, 18, 0.45);
+}
+
+/* 行動の説明文: 「る」だけが次の行に落ちないよう、言葉の区切りで折り返す */
+[data-command] p {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+
+/* タイトル画面: 背の低いスマホ（ブラウザのバーで縦が狭いとき）でも、
+   のれんとタイトルが重ならず、下の音量まで届くようにする */
+#title-screen {
+    overflow-y: auto;
+    justify-content: flex-start;
+    padding-top: 64px;
+}
+#title-screen .title-head { margin-top: auto; }
+#title-screen .title-volume { margin-bottom: auto; flex-shrink: 0; }
+#title-screen .title-menu { flex-shrink: 0; }
+
+@media (max-height: 760px) {
+    #title-screen .title-head { margin-bottom: 1rem; }
+    #title-screen .title-head h1:first-of-type { font-size: 2.5rem; line-height: 1.1; }
+    #title-screen .title-head h1:nth-of-type(2) { font-size: 3.1rem; line-height: 1.1; }
+    #title-screen .title-head p { margin-top: 0.5rem; }
+    #title-screen .title-taiyaki { width: 56px; height: 56px; }
+    #title-screen .title-menu { margin-bottom: 1rem; }
+    #title-screen .title-menu > * + * { margin-top: 0.6rem; }
+    #title-screen .title-menu .py-5 { padding-top: 0.8rem; padding-bottom: 0.8rem; }
+    #title-screen .title-menu .py-4 { padding-top: 0.65rem; padding-bottom: 0.65rem; }
+    #title-screen .title-menu .py-3 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    #title-screen .title-volume { padding: 0.6rem 1rem; }
+}
+
+/* 見出しがスマホ幅からはみ出さないように */
+#tower-difficulty-screen h2,
+#online-screen > h2 {
+    font-size: clamp(1.3rem, 6.4vw, 1.875rem);
+}
+#select-title {
+    font-size: clamp(1rem, 5vw, 1.5rem);
+}
+
+/* ===== 画像素材（Figmaで生成、2026-12-11） ===== */
+/* バトル画面の地: たい焼き屋台の内側 */
+body,
+body.bg-slate-950 {
+    background-color: #e8955a;
+    background-image:
+        linear-gradient(180deg, rgba(255, 226, 180, 0.28), rgba(255, 226, 180, 0.12)),
+        url('../ui/bg-battle.webp');
+    background-size: cover;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+    background-attachment: scroll;
+}
+/* 全画面の重ね画面の地: 夕方の屋台通り（文字が読めるよう薄く覆う） */
+.fixed.inset-0.bg-slate-950 {
+    background-color: #e8955a;
+    background-image:
+        linear-gradient(180deg, rgba(255, 214, 160, 0.55), rgba(240, 160, 100, 0.45)),
+        url('../ui/bg-title.webp');
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-attachment: scroll;
+}
+/* タイトル画面は絵をそのまま見せる */
+#title-screen.bg-slate-950 {
+    background-image:
+        linear-gradient(180deg, rgba(60, 25, 40, 0.10) 0%, rgba(255, 200, 140, 0.18) 45%, rgba(60, 30, 15, 0.25) 100%),
+        url('../ui/bg-title.webp');
+}
+/* 塔マップ: 提灯の並ぶ神社の石段 */
+#map-overlay.bg-slate-950 {
+    background-image:
+        linear-gradient(180deg, rgba(40, 20, 40, 0.15), rgba(40, 20, 10, 0.2)),
+        url('../ui/bg-map.webp');
+    background-position: center bottom;
+}
+
+/* のれん: 絵ののれんに「焼きたて」 */
+.yatai-noren {
+    top: -10px;
+    width: min(94vw, 430px);
+    height: 104px;
+    gap: 0;
+    padding: 34px 6% 0;
+    background: url('../ui/noren.webp') center top / 100% 100% no-repeat;
+    filter: drop-shadow(0 5px 8px rgba(40, 20, 10, 0.45));
+    transform-origin: top center;
+    animation: noren-sway 4s ease-in-out infinite;
+    transform: translateX(-50%);
+}
+.yatai-noren span {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+    align-items: flex-start;
+    color: #fdf3df;
+    font-size: 22px;
+    text-shadow: 0 2px 0 rgba(10, 20, 50, 0.45);
+    animation: none;
+}
+@keyframes noren-sway {
+    0%, 100% { transform: translateX(-50%) rotate(0deg); }
+    50% { transform: translateX(-50%) rotate(0.8deg); }
+}
+/* 提灯は背景の絵にあるので、タイトルでは絵の提灯を左右に一つずつ */
+.yatai-lantern {
+    top: 92px;
+    width: 40px;
+    height: 64px;
+    border-radius: 0;
+    background: url('../ui/lantern.webp') center / contain no-repeat;
+    box-shadow: none;
+    filter: drop-shadow(0 0 14px rgba(255, 120, 60, 0.7));
+    font-size: 0;
+}
+.yatai-lantern::before,
+.yatai-lantern::after { display: none; }
+
+/* コマンドの絵 */
+.cmd-img {
+    width: 54px;
+    height: 54px;
+    object-fit: contain;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+.command-btn.selected .cmd-img { transform: scale(1.1); }
+
+/* エナジー: あんこ玉 */
+.energy-active {
+    background: url('../ui/energy.webp') center / 100% no-repeat !important;
+    transform: scale(1.3);
+}
+
+/* HPの文字: 明るい背景の上でも読めるように焼き色の札に */
+.hp-text {
+    width: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    padding: 1px 10px;
+    border-radius: 999px;
+    background: rgba(90, 45, 18, 0.88);
+    border: 2px solid #2a1709;
+    color: #fff7e6;
+}
+
+/* タイトルのメニュー: 絵と同じ太い線のふちで、屋台の札らしく */
+.title-menu > button {
+    border: 3px solid #2a1709;
+    box-shadow: 0 4px 0 #2a1709, 0 8px 14px rgba(40, 20, 10, 0.35);
+}
+.title-menu > button.bg-blue-600 {
+    background-color: #2f4f86;
+}
+/* コマンドボタンも同じふち */
+.command-btn {
+    border: 3px solid #2a1709;
+    box-shadow: 0 4px 0 #2a1709;
+}
+.command-btn.selected {
+    border-color: #fff7e6;
+}
+
+/* 開発用のボタンは ?debug=1 のときだけ出す */
+.dev-only { display: none !important; }
+html.debug .dev-only { display: block !important; }
+
+/* バトル画面: だれが自分か、数字が何か、どうすれば勝ちかを見せる */
+.battle-goal-hint {
+    margin: -6px auto 0;
+    padding: 3px 12px;
+    width: fit-content;
+    max-width: 94vw;
+    font-size: 12px;
+    font-weight: 900;
+    color: #fff7e6;
+    background: rgba(90, 45, 18, 0.85);
+    border: 2px solid #2a1709;
+    border-radius: 999px;
+    text-align: center;
+    position: relative;
+    z-index: 30;
+}
+.side-tag {
+    margin-bottom: 42px;
+    padding: 2px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    color: #fff;
+    border: 2px solid #2a1709;
+    border-radius: 999px;
+    letter-spacing: 0.1em;
+}
+.side-you { background: #2f4f86; }
+.side-opp { background: #a8322a; }
+.stat-chips {
+    display: flex;
+    gap: 3px;
+    margin-top: 2px;
+}
+.stat-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 36px;
+    padding: 2px 4px;
+    background: rgba(42, 23, 9, 0.82);
+    border-radius: 8px;
+    line-height: 1.1;
+    color: #fff7e6;
+}
+.stat-chip small { font-size: 8px; font-weight: 700; white-space: nowrap; opacity: 0.85; }
+.stat-chip b { font-size: 13px; font-weight: 900; }
+.anko-caption {
+    margin: 4px 0 2px;
+    font-size: 11px;
+    font-weight: 900;
+    color: #5a2a10;
+    text-align: center;
+    line-height: 1.2;
+}
+.anko-caption b { font-size: 14px; }
+.anko-caption small { display: block; font-size: 9px; font-weight: 700; color: #7e4520; }
+.effect-label { text-transform: none; white-space: nowrap; }
+.stat-badge::before {
+    content: "";
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 1px;
+    background: url('../ui/energy.webp') center / contain no-repeat;
+    vertical-align: -1px;
+}
+.stat-badge { min-width: 34px; }
+
+/* ===== 見やすさの直し（2026-12-11 森さん「視認性悪い」） ===== */
+/* 小さい文字は太い装飾フォントだとつぶれるので、読みやすい字にして少し大きく */
+html body [class*="text-[8px]"],
+html body [class*="text-[9px]"] { font-size: 11px !important; }
+html body [class*="text-[10px]"] { font-size: 12px !important; }
+html body .font-orbitron.text-xs,
+html body .font-orbitron[class*="text-[8px]"],
+html body .font-orbitron[class*="text-[9px]"],
+html body .font-orbitron[class*="text-[10px]"],
+html body .font-orbitron[class*="text-[11px]"] {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 900;
+    font-style: normal;
+    letter-spacing: 0.02em;
+}
+
+/* 体力の札: 濃い地に白い字（前の色指定で字が地と同じ色になっていた） */
+html body .hp-text {
+    color: #fff7e6;
+    text-shadow: none;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    padding: 1px 12px;
+}
+
+/* バトルの地の絵を少し落ち着かせて、手前の文字を目立たせる */
+body,
+body.bg-slate-950 {
+    background-image:
+        linear-gradient(180deg, rgba(255, 238, 210, 0.62), rgba(255, 238, 210, 0.38) 60%, rgba(255, 238, 210, 0.12)),
+        url('../ui/bg-battle.webp');
+}
+/* キャラの枠は不透明に */
+html body #player-card { background: rgba(232, 240, 255, 0.95); border-color: #2f4f86; }
+html body #cpu-card { background: rgba(255, 236, 230, 0.95); border-color: #a8322a; }
+.side-tag { font-size: 14px; padding: 2px 14px; }
+
+/* キャラの下の情報は、ひとつの濃い板にまとめる */
+.fighter-info {
+    margin-top: 6px;
+    padding: 6px 6px 8px;
+    width: 100%;
+    max-width: 168px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    background: rgba(42, 23, 9, 0.88);
+    border: 2px solid #2a1709;
+    border-radius: 14px;
+}
+html body .fighter-info .fighter-name {
+    margin: 0;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px !important;
+    letter-spacing: 0.04em;
+    color: #fff7e6;
+}
+.fighter-info .stat-chips { margin: 0; }
+.fighter-info .stat-chip { background: rgba(255, 247, 230, 0.12); min-width: 44px; }
+.stat-chip small { font-size: 10px; opacity: 1; color: #fde9cc; }
+.stat-chip b { font-size: 16px; }
+.fighter-info .anko-caption { margin: 2px 0 0; color: #fff7e6; font-size: 13px; }
+.fighter-info .anko-caption b { font-size: 16px; color: #fde68a; }
+.fighter-info .anko-caption small { color: #fde9cc; font-size: 11px; }
+.fighter-info .energy-dot {
+    width: 13px;
+    height: 13px;
+    background: rgba(255, 247, 230, 0.15);
+    border: 1px solid rgba(255, 247, 230, 0.55);
+}
+.fighter-info .energy-dot.energy-active { border-color: #fde68a; }
+
+/* 上のタイトルの小さい字は消して、勝ちかたの一行を読みやすく */
+header h1.on-sky { display: none; }
+.battle-goal-hint { font-size: 13px; margin-top: -10px; }
+html body .streak-badge {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px !important;
+    background: rgba(42, 23, 9, 0.88);
+    color: #fff7e6;
+    padding: 2px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+}
+
+.turn-pill {
+    margin-top: 6px;
+    padding: 1px 12px;
+    font-size: 13px;
+    font-weight: 900;
+    color: #fff7e6;
+    background: rgba(42, 23, 9, 0.85);
+    border-radius: 999px;
+}
+
+/* キャラ選び */
+html body .char-pick-card { background-color: #6e3b18; }
+.char-pick-name {
+    font-size: 17px;
+    font-weight: 900;
+    color: #fff7e6;
+}
+html body #select-title {
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: rgba(42, 23, 9, 0.85);
+    color: #fff7e6;
+    -webkit-text-stroke: 0;
+    text-shadow: none;
+    font-size: clamp(15px, 4.6vw, 22px);
+}
+html body .level-btn { color: #fff7e6 !important; background-color: #6e3b18; }
+html body .level-btn.selected { background-color: #2f4f86; border-color: #fff7e6; }
+
+/* タイトルの小さい説明文 */
+.title-sub {
+    margin-top: 10px;
+    padding: 3px 14px;
+    font-size: 13px;
+    font-weight: 900;
+    color: #fff7e6;
+    background: rgba(42, 23, 9, 0.75);
+    border-radius: 999px;
+}
+.back-pill {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(42, 23, 9, 0.85);
+    color: #fff7e6;
+}
+
+/* ===================================================================
+   バトル画面（作り直し）
+   上: あいての札と絵 / まんなか: 時間 / 下: あなたの絵と札 / 一番下: 行動ボタン
+   =================================================================== */
+html body #battle-goal-hint { margin: -8px auto 2px; font-size: 12px; }
+.battle-main {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 4px;
+    padding: 2px 10px;
+    position: relative;
+}
+.fighter-row { display: flex; align-items: center; gap: 8px; position: relative; }
+.fighter-panel {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 7px 10px 8px;
+    color: #fff7e6;
+    background: rgba(42, 23, 9, 0.9);
+    border: 3px solid #2a1709;
+    border-radius: 16px;
+    box-shadow: 0 4px 0 #2a1709, 0 8px 16px rgba(40, 20, 10, 0.3);
+}
+.fighter-opp .fighter-panel { box-shadow: inset 5px 0 0 #e0574a, 0 4px 0 #2a1709, 0 8px 16px rgba(40, 20, 10, 0.3); }
+.fighter-you .fighter-panel { box-shadow: inset -5px 0 0 #4f8fe0, 0 4px 0 #2a1709, 0 8px 16px rgba(40, 20, 10, 0.3); }
+.panel-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+html body .panel-head .side-tag { margin: 0; padding: 1px 9px; font-size: 12px; flex-shrink: 0; }
+html body .panel-head .fighter-name {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 16px;
+    font-weight: 900;
+    color: #fff7e6;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+.level-chip {
+    margin-left: auto;
+    flex-shrink: 0;
+    padding: 1px 8px;
+    font-size: 11px;
+    font-weight: 900;
+    color: #fff;
+    border: 2px solid #fff7e6;
+    border-radius: 999px;
+    background-color: #6b3519;
+}
+
+/* 体力とあんこのメーター（数字はメーターの上に重ねる） */
+.meter { position: relative; height: 22px; }
+.meter-anko { height: 20px; }
+.meter-track, .anko-track {
+    position: absolute;
+    inset: 0;
+    background: #1a0e05;
+    border: 2px solid #000;
+    border-radius: 999px;
+    overflow: hidden;
+}
+.meter-fill { height: 100%; border-radius: 999px; }
+.fill-hp-you { background: linear-gradient(180deg, #8ff09a 0%, #33b04f 55%, #23863b 100%); }
+.fill-hp-opp { background: linear-gradient(180deg, #ff9a8a 0%, #e0473a 55%, #b0281f 100%); }
+.meter-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 13px;
+    font-weight: 900;
+    color: #fff;
+    white-space: nowrap;
+    pointer-events: none;
+    text-shadow: 1px 0 0 #000, -1px 0 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 0 0 4px #000;
+}
+.meter-label b { color: #ffe08a; font-size: 14px; }
+.anko-track { display: flex; gap: 0; padding: 0; }
+/* マスは角のない四角にして、マスの間に細い線を入れる。両端の丸みはゲージの枠で切る */
+html body .anko-track .energy-dot {
+    flex: 1 1 0;
+    width: auto;
+    height: 100%;
+    margin: 0;
+    border: none;
+    border-right: 2px solid #1a0e05;
+    border-radius: 0;
+    background: rgba(255, 247, 230, 0.1);
+    transform: none;
+    filter: none;
+}
+html body .anko-track .energy-dot:last-child { border-right: none; }
+html body .anko-track .energy-dot.energy-active {
+    background: linear-gradient(180deg, #e3a86a 0%, #9a5524 55%, #6b3410 100%) !important;
+    border-right: 2px solid #1a0e05 !important;
+    box-shadow: inset 0 2px 0 rgba(255, 228, 188, 0.55);
+    transform: none;
+    filter: none;
+}
+html body .anko-track .energy-dot.energy-active:last-child { border-right: none !important; }
+.fx-bar-flash { animation: fx-bar-flash 0.5s ease-out; }
+@keyframes fx-bar-flash { 0% { box-shadow: 0 0 0 0 rgba(255, 210, 120, 0.9); } 100% { box-shadow: 0 0 0 8px rgba(255, 210, 120, 0); } }
+
+html body .fighter-panel .stat-chips { display: flex; gap: 4px; margin: 0; }
+html body .fighter-panel .stat-chip {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: center;
+    gap: 4px;
+    padding: 2px 4px;
+    background: rgba(255, 247, 230, 0.12);
+    border: none;
+    border-radius: 8px;
+}
+html body .fighter-panel .stat-chip small { font-size: 11px; color: #fde9cc; white-space: nowrap; }
+html body .fighter-panel .stat-chip b { font-size: 15px; color: #fff7e6; }
+.effects-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.effects-row:empty { display: none; }
+
+/* キャラの絵: 枠は消して、足もとに影 */
+.sprite-box {
+    flex: 0 0 auto;
+    width: 116px;
+    height: 116px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.sprite-box::before {
+    content: '';
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: 0;
+    height: 22px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(70, 30, 8, 0.45), transparent 70%);
+}
+.sprite-inner { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+html body #player-card, html body #cpu-card {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
+}
+.lives-pill {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    z-index: 10;
+    padding: 1px 8px;
+    font-size: 11px;
+    font-weight: 900;
+    color: #fff;
+    background: #1f8a4c;
+    border: 2px solid #2a1709;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+.arena-mid { position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; }
+
+/* 一番下: 行動ボタン */
+html body #footer-ui-container {
+    height: auto;
+    padding: 0 10px calc(10px + env(safe-area-inset-bottom));
+    justify-content: flex-end;
+}
+.command-area {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.command-top { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+html body .command-top #game-message-container { flex: 1; min-width: 0; height: auto; margin: 0; justify-content: flex-start; }
+html body .command-top #game-message { font-size: 15px; font-weight: 900; }
+html body .command-top .turn-pill { margin: 0; flex-shrink: 0; }
+.command-detail:empty { display: none; }
+.cmd-detail-strip {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #fff7e6;
+    background: rgba(42, 23, 9, 0.88);
+    border: 2px solid #2a1709;
+    border-radius: 12px;
+}
+.cmd-detail-strip b { flex-shrink: 0; font-size: 14px; font-weight: 900; }
+.cmd-detail-charge b { color: #ffd35a; }
+.cmd-detail-attack b { color: #ff8a7a; }
+.cmd-detail-guard b { color: #8fc8ff; }
+.cmd-detail-skill b { color: #e2b8ff; }
+.cmd-detail-strip span .font-bold { font-weight: 900; }
+
+.act-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.act-btn {
+    position: relative;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 4px 7px;
+    color: #2a1709;
+    border: 3px solid #2a1709;
+    border-radius: 16px;
+    box-shadow: 0 5px 0 #2a1709;
+    transition: transform 0.1s, box-shadow 0.1s, filter 0.15s, opacity 0.15s;
+    -webkit-tap-highlight-color: transparent;
+}
+.act-btn.hidden { display: none !important; }
+.act-charge { background: linear-gradient(180deg, #fff0bf 0%, #f7c04a 100%); }
+.act-attack { background: linear-gradient(180deg, #ffc6bb 0%, #ec6253 100%); }
+.act-guard { background: linear-gradient(180deg, #cfe6ff 0%, #5b9be6 100%); }
+.act-skill {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 6px 12px;
+    background: linear-gradient(180deg, #f0e0ff 0%, #b384e0 100%);
+}
+.act-icon { display: block; line-height: 0; }
+.act-svg { width: 46px; height: 46px; display: block; filter: drop-shadow(0 2px 0 rgba(42, 23, 9, 0.25)); }
+.act-skill .act-svg { width: 32px; height: 32px; }
+.act-text { display: flex; flex-direction: column; align-items: center; line-height: 1.15; min-width: 0; max-width: 100%; }
+.act-skill .act-text { align-items: flex-start; }
+.act-name { font-size: 19px; font-weight: 900; letter-spacing: 0.02em; }
+.act-sub { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.act-cost {
+    position: absolute;
+    top: -10px;
+    right: -6px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 7px 1px 5px;
+    font-size: 12px;
+    font-weight: 900;
+    color: #ffe08a;
+    background: #2a1709;
+    border: 2px solid #fff7e6;
+    border-radius: 999px;
+}
+.act-cost::after { content: 'つかう'; font-size: 10px; color: #fde9cc; }
+.act-cost.cost-zero { display: none; }
+.act-skill .act-cost { position: static; margin-left: auto; }
+.act-cost .cost-insufficient { color: #ff8a7a; }
+.anko-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #d99a5b, #5e2d0c);
+    border: 1px solid #000;
+}
+.act-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #2a1709; }
+.act-btn.selected {
+    transform: translateY(-4px);
+    box-shadow: 0 0 0 3px #fff7e6, 0 0 0 6px #2a1709, 0 9px 0 #2a1709, 0 0 22px rgba(255, 240, 200, 0.9);
+}
+.act-btn.selected .act-svg { animation: act-pop 0.25s ease-out; }
+@keyframes act-pop { 0% { transform: scale(0.85); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.act-btn.is-disabled { filter: grayscale(0.85) brightness(0.85); opacity: 0.5; }
+.confirm-btn {
+    width: 100%;
+    padding: 11px 12px;
+    font-size: 19px;
+    font-weight: 900;
+    color: #fff;
+    background: linear-gradient(180deg, #4f7cc4 0%, #2f4f86 100%);
+    border: 3px solid #2a1709;
+    border-radius: 16px;
+    box-shadow: 0 5px 0 #2a1709;
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+.confirm-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #2a1709; }
+.confirm-btn:disabled { color: #f1e6d6; background: #8f7d6a; box-shadow: 0 3px 0 #2a1709; }
+
+/* 行動を見せる札（あなた: こうげき / あいて: ためる） */
+.reveal-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; transform: translateY(-36px); }
+.reveal-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 210px;
+    padding: 6px 18px 6px 8px;
+    border: 3px solid #2a1709;
+    border-radius: 999px;
+    box-shadow: 0 5px 0 #2a1709, 0 10px 24px rgba(40, 20, 10, 0.45);
+    color: #2a1709;
+}
+.reveal-opp { animation: reveal-in-right 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.reveal-you { animation: reveal-in-left 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) 0.08s both; }
+.reveal-charge { background: linear-gradient(180deg, #fff0bf, #f7c04a); }
+.reveal-attack { background: linear-gradient(180deg, #ffc6bb, #ec6253); }
+.reveal-guard { background: linear-gradient(180deg, #cfe6ff, #5b9be6); }
+.reveal-skill { background: linear-gradient(180deg, #f0e0ff, #b384e0); }
+.reveal-skip { background: #c9bcae; }
+.reveal-icon .act-svg { width: 44px; height: 44px; }
+.reveal-text { display: flex; flex-direction: column; line-height: 1.1; }
+.reveal-text small { font-size: 12px; font-weight: 900; }
+.reveal-text b { font-size: 24px; font-weight: 900; }
+.reveal-vs {
+    font-family: 'Dela Gothic One', sans-serif;
+    font-size: 26px;
+    color: #fff7e6;
+    text-shadow: 2px 0 0 #2a1709, -2px 0 0 #2a1709, 0 2px 0 #2a1709, 0 -2px 0 #2a1709;
+    animation: reveal-vs 0.3s ease-out 0.15s both;
+}
+@keyframes reveal-in-right { from { transform: translateX(120px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes reveal-in-left { from { transform: translateX(-120px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes reveal-vs { from { transform: scale(2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+html body #battle-dialog-overlay { background: rgba(42, 23, 9, 0.25); pointer-events: none; }
+
+/* 行動の演出 */
+.fx-layer { position: fixed; z-index: 150; pointer-events: none; transform: translate(-50%, -50%); }
+.fx-lunge { animation: fx-lunge 0.5s cubic-bezier(0.3, 0, 0.3, 1); z-index: 20; }
+.fx-lunge-bounce { animation: fx-lunge-bounce 0.55s cubic-bezier(0.3, 0, 0.3, 1); z-index: 20; }
+@keyframes fx-lunge {
+    0% { transform: none; }
+    25% { transform: translate(calc(var(--fx-dx) * -0.15), calc(var(--fx-dy) * -0.15)) scale(0.95); }
+    45% { transform: translate(var(--fx-dx), var(--fx-dy)) scale(1.08); }
+    100% { transform: none; }
+}
+@keyframes fx-lunge-bounce {
+    0% { transform: none; }
+    40% { transform: translate(var(--fx-dx), var(--fx-dy)) scale(1.05); }
+    55% { transform: translate(calc(var(--fx-dx) * 0.4), calc(var(--fx-dy) * 0.4)) rotate(-8deg); }
+    100% { transform: none; }
+}
+.fx-hit { animation: fx-hit 0.45s ease-out; }
+@keyframes fx-hit {
+    0%, 100% { filter: none; transform: none; }
+    15% { filter: brightness(2.2) saturate(0.3); transform: translateX(-8px) rotate(-4deg); }
+    35% { filter: brightness(1.4) sepia(1) hue-rotate(-40deg) saturate(4); transform: translateX(7px) rotate(3deg); }
+    60% { transform: translateX(-4px); }
+}
+.fx-powerup { animation: fx-powerup 0.6s ease-out; }
+@keyframes fx-powerup {
+    0%, 100% { transform: none; filter: none; }
+    40% { transform: translateY(-6px) scale(1.06); filter: brightness(1.3) drop-shadow(0 0 12px rgba(255, 210, 120, 0.9)); }
+}
+.fx-slash-svg { width: 150px; height: 150px; overflow: visible; }
+.fx-slash-line {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 9;
+    stroke-linecap: round;
+    stroke-dasharray: 140;
+    stroke-dashoffset: 140;
+    filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 10px #ffb347);
+    animation: fx-slash 0.32s ease-out forwards;
+}
+.fx-slash-2 { animation-delay: 0.08s; }
+.fx-slash-heavy .fx-slash-line { stroke-width: 12; filter: drop-shadow(0 0 8px #fff) drop-shadow(0 0 14px #ff4d3a); }
+.fx-slash { animation: fx-fade 0.6s ease-in forwards; }
+@keyframes fx-slash { to { stroke-dashoffset: 0; } }
+@keyframes fx-fade { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+.fx-flash {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 220, 150, 0.6) 35%, transparent 70%);
+    animation: fx-flash 0.4s ease-out forwards;
+}
+.fx-flash-big { width: 190px; height: 190px; }
+@keyframes fx-flash { 0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.4); opacity: 0; } }
+.fx-sparks { width: 0; height: 0; }
+.fx-spark {
+    position: absolute;
+    left: -4px;
+    top: -4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: 0 0 6px var(--c);
+    animation: fx-spark 0.6s ease-out forwards;
+}
+@keyframes fx-spark {
+    0% { transform: translate(0, 0) scale(1.2); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(0.2); opacity: 0; }
+}
+.fx-word span {
+    display: block;
+    white-space: nowrap;
+    font-family: 'Dela Gothic One', sans-serif;
+    font-size: 28px;
+    color: #fff;
+    -webkit-text-stroke: 2px #2a1709;
+    paint-order: stroke fill;
+    text-shadow: 0 3px 0 #2a1709;
+    animation: fx-word 1.1s ease-out forwards;
+}
+.fx-word-hit span { color: #ffe08a; font-size: 32px; }
+.fx-word-guard span { color: #bfe3ff; }
+.fx-word-clash span { color: #ffd35a; }
+@keyframes fx-word {
+    0% { transform: scale(0.3) rotate(-8deg); opacity: 0; }
+    20% { transform: scale(1.2) rotate(-4deg); opacity: 1; }
+    35% { transform: scale(1) rotate(-4deg); }
+    80% { opacity: 1; }
+    100% { transform: translateY(-18px) rotate(-4deg); opacity: 0; }
+}
+.fx-shield-svg { width: 110px; height: 120px; overflow: visible; }
+.fx-shield-svg path {
+    fill: rgba(120, 190, 255, 0.35);
+    stroke: #dff0ff;
+    stroke-width: 5;
+    filter: drop-shadow(0 0 8px rgba(120, 190, 255, 0.95));
+}
+.fx-shield { animation: fx-shield 0.9s ease-out forwards; opacity: 0.75; }
+.fx-shield-strong { opacity: 1; }
+.fx-shield-strong .fx-shield-svg path { fill: rgba(120, 190, 255, 0.55); stroke: #fff; stroke-width: 7; }
+@keyframes fx-shield {
+    0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+    25% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+    40% { transform: translate(-50%, -50%) scale(1); }
+    75% { opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1.05); opacity: 0; }
+}
+.fx-ring {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 6px solid #dff0ff;
+    animation: fx-ring 0.6s ease-out forwards;
+}
+@keyframes fx-ring { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.8); opacity: 0; } }
+.fx-charge { width: 0; height: 0; }
+.fx-anko {
+    position: absolute;
+    left: -9px;
+    top: -9px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #f0b878, #8a4a1c 55%, #4a2208);
+    border: 2px solid #2a1709;
+    box-shadow: 0 0 8px rgba(255, 200, 120, 0.8);
+    opacity: 0;
+    animation: fx-anko 1.05s cubic-bezier(0.5, 0, 0.5, 1) forwards;
+}
+@keyframes fx-anko {
+    0% { transform: translate(var(--sx), var(--sy)) scale(0.4); opacity: 0; }
+    20% { transform: translate(var(--sx), calc(var(--sy) - 50px)) scale(1.1); opacity: 1; }
+    45% { transform: translate(calc(var(--sx) * 0.4), -40px) scale(1); opacity: 1; }
+    100% { transform: translate(var(--ex), var(--ey)) scale(0.5); opacity: 0.2; }
+}
+.fx-glow {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 214, 120, 0.7) 0%, rgba(255, 180, 80, 0.25) 45%, transparent 70%);
+    animation: fx-glow 0.85s ease-out forwards;
+}
+@keyframes fx-glow { 0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.3); opacity: 0; } }
+.fx-star .act-svg { width: 90px; height: 90px; filter: drop-shadow(0 0 12px rgba(200, 150, 255, 0.95)); }
+.fx-star { animation: fx-star 0.95s ease-out forwards; }
+@keyframes fx-star {
+    0% { transform: translate(-50%, -50%) scale(0.2) rotate(-90deg); opacity: 0; }
+    35% { transform: translate(-50%, -50%) scale(1.15) rotate(0deg); opacity: 1; }
+    100% { transform: translate(-50%, -80%) scale(0.9) rotate(20deg); opacity: 0; }
+}
+html body .damage-number {
+    font-family: 'Dela Gothic One', sans-serif;
+    font-size: 40px;
+    color: #fff;
+    -webkit-text-stroke: 3px #b0281f;
+    paint-order: stroke fill;
+    text-shadow: 0 3px 0 #2a1709;
+}
+.zone-dim { filter: none; opacity: 1; }
+
+/* 画面の高さが低い端末では少し詰める */
+@media (max-height: 700px) {
+    .sprite-box { width: 96px; height: 96px; }
+    .fighter-panel { gap: 3px; padding: 5px 9px 6px; }
+    .act-svg { width: 38px; height: 38px; }
+    .act-name { font-size: 17px; }
+    .act-btn { padding: 6px 4px 5px; }
+    .confirm-btn { padding: 8px 12px; font-size: 17px; }
+    html body #battle-goal-hint { display: none; }
 }

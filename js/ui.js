@@ -1,3 +1,4 @@
+import { playActionFx } from './battleFx.js';
 import { EFFECT_ICONS, CHARACTERS } from './constants.js';
 import { charIconHtml, jumboBattleHtml, jumboBodyCount } from './charIcon.js';
 import { sound } from './sounds.js';
@@ -13,15 +14,15 @@ export function renderChars(handleCharSelect) {
     // --- RANDOM CARD ---
     const rndDiv = document.createElement('div');
     // 横長にするため flex-row を採用
-    rndDiv.className = "bg-slate-900 border-2 border-slate-700 p-4 rounded-2xl cursor-pointer hover:border-sky-500 hover:bg-slate-800/50 active:scale-[0.98] transition-all flex items-center gap-4 group";
+    rndDiv.className = "char-pick-card bg-slate-900 border-2 border-slate-700 p-4 rounded-2xl cursor-pointer hover:border-sky-500 hover:bg-slate-800/50 active:scale-[0.98] transition-all flex items-center gap-4 group";
     rndDiv.onclick = () => handleCharSelect('RANDOM');
     rndDiv.innerHTML = `
         <div class="w-12 h-12 rounded-xl bg-slate-800 flex items-center justify-center text-sky-400 group-hover:rotate-12 transition-transform">
             <i data-lucide="shuffle" class="w-6 h-6"></i>
         </div>
         <div class="text-left">
-            <div class="font-black text-sm uppercase font-orbitron text-white">Random Select</div>
-            <div class="text-[10px] text-slate-500 font-bold italic uppercase">Surprise Me</div>
+            <div class="font-black text-sm uppercase font-orbitron text-white">おまかせ</div>
+            <div class="text-[10px] text-slate-500 font-bold italic uppercase">どれになるかはお楽しみ</div>
         </div>
     `;
     grid.appendChild(rndDiv);
@@ -29,15 +30,15 @@ export function renderChars(handleCharSelect) {
     // --- CHARACTER CARDS ---
     CHARACTERS.forEach(c => {
         const stats = [
-            { icon: 'heart', val: c.hp, style: c.hp >= 5 ? 'text-rose-500 fill-rose-500/20' : 'text-rose-400', label: 'HP' },
-            { icon: 'sword', val: c.atk, style: c.atk >= 3 ? 'text-red-500 fill-red-500/20' : 'text-red-400', label: 'ATK' },
-            { icon: 'zap', val: `+${c.chgE}`, style: c.chgE >= 2 ? 'text-yellow-400 fill-yellow-400/20' : 'text-yellow-400', label: 'CHG' },
-            { icon: 'battery', val: c.startE, style: c.startE >= 3 ? 'text-emerald-400 fill-emerald-400/20' : 'text-emerald-400', label: 'ENG' }
+            { icon: 'heart', val: c.hp, style: c.hp >= 5 ? 'text-rose-500 fill-rose-500/20' : 'text-rose-400', label: '体力' },
+            { icon: 'sword', val: c.atk, style: c.atk >= 3 ? 'text-red-500 fill-red-500/20' : 'text-red-400', label: '攻撃' },
+            { icon: 'zap', val: `+${c.chgE}`, style: c.chgE >= 2 ? 'text-yellow-400 fill-yellow-400/20' : 'text-yellow-400', label: 'ためる' },
+            { icon: 'battery', val: c.startE, style: c.startE >= 3 ? 'text-emerald-400 fill-emerald-400/20' : 'text-emerald-400', label: 'はじめ' }
         ];
 
         const div = document.createElement('div');
         // w-fullで横幅いっぱいに使いつつ、内部をFlexで左右に分ける
-        div.className = "bg-slate-900 border-2 border-slate-800 p-4 rounded-2xl cursor-pointer hover:border-emerald-500 hover:bg-slate-800/40 active:scale-[0.98] transition-all flex flex-col sm:flex-row items-center sm:items-start gap-4 text-white";
+        div.className = "char-pick-card bg-slate-900 border-2 border-slate-800 p-4 rounded-2xl cursor-pointer hover:border-emerald-500 hover:bg-slate-800/40 active:scale-[0.98] transition-all flex flex-col sm:flex-row items-center sm:items-start gap-4 text-white";
         div.onclick = () => handleCharSelect(c.id);
 
         div.innerHTML = `
@@ -46,7 +47,7 @@ export function renderChars(handleCharSelect) {
                     ${charIconHtml(c, 'w-12 h-12')}
                 </div>
                 <div class="text-left sm:text-center">
-                    <div class="font-black text-[10px] uppercase font-orbitron tracking-wider">${c.name}</div>
+                    <div class="char-pick-name">${c.name}</div>
                     <!-- <div class="text-[9px] text-slate-500 font-bold italic line-clamp-1 uppercase mt-0.5">"${c.tagline}"</div> -->
                 </div>
             </div>
@@ -125,7 +126,7 @@ export function updateUI() {
     // プレイヤーアイコンの初期化・更新
     let playerIconHtml = charIconHtml(player, 'w-24 h-24 md:w-32 md:h-32', { lucideClass: 'text-blue-400', flip: true });
     if (gameState.gameMode === 'tower') {
-        playerIconHtml += `<div class="absolute -top-2 -left-2 bg-emerald-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-black text-sm border-4 border-slate-900 z-10 shadow-lg">${gameState.lives}</div>`;
+        playerIconHtml += `<div class="lives-pill" title="体力が0になっても、この回数だけふっかつできる">ふっかつ ${gameState.lives}</div>`;
     }
     const pic = document.getElementById('player-icon-container');
     if (pic && pic.innerHTML !== playerIconHtml) {
@@ -146,8 +147,8 @@ export function updateUI() {
 
     document.getElementById('player-hp-bar').style.width = `${(pHP / player.hp) * 100}%`;
     document.getElementById('cpu-hp-bar').style.width = `${(cHP / cpu.hp) * 100}%`;
-    document.getElementById('player-hp-text').innerText = `HP ${pHP} / ${player.hp}`;
-    document.getElementById('cpu-hp-text').innerText = `HP ${cHP} / ${cpu.hp}`;
+    document.getElementById('player-hp-text').innerText = `体力 ${pHP} / ${player.hp}`;
+    document.getElementById('cpu-hp-text').innerText = `体力 ${cHP} / ${cpu.hp}`;
 
     document.getElementById('player-chge-val').innerText = `+${pChgE}`;
     document.getElementById('player-atk-val').innerText = String(pAtk);
@@ -161,6 +162,9 @@ export function updateUI() {
     for (let i = 0; i < pD.length; i++) pD[i].className = `energy-dot ${i < pEnergy ? 'energy-active' : ''}`;
     const cD = document.getElementById('cpu-energy-bar').children;
     for (let i = 0; i < cD.length; i++) cD[i].className = `energy-dot ${i < cEnergy ? 'energy-active' : ''}`;
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = String(v); };
+    setTxt('player-energy-count', Math.min(pEnergy, player.winE)); setTxt('player-energy-goal', player.winE);
+    setTxt('cpu-energy-count', Math.min(cEnergy, cpu.winE)); setTxt('cpu-energy-goal', cpu.winE);
     document.getElementById('turn-display').innerText = String(turn);
 
     const checkC = (id, cost) => {
@@ -190,8 +194,8 @@ export function updateUI() {
     document.getElementById('cmd-ATTACK').classList.toggle('is-disabled', isAttackDisabled);
     document.getElementById('cmd-GUARD').classList.toggle('is-disabled', isGuardDisabled);
 
-    document.getElementById('eff-charge').innerText = `+${pChgE}`;
-    document.getElementById('eff-attack').innerText = `${pAtk} DMG`;
+    document.getElementById('eff-charge').innerText = `あんこ +${pChgE}`;
+    document.getElementById('eff-attack').innerText = `${pAtk}ダメージ`;
 
     const skillBtn = document.getElementById('cmd-SKILL');
     if (playerSkill) {
@@ -203,7 +207,7 @@ export function updateUI() {
     } else {
         isSkillDisabled = true;
         document.getElementById('badge-skill-val').innerText = '-';
-        document.getElementById('eff-skill').innerText = 'NO SKILL';
+        document.getElementById('eff-skill').innerText = 'わざなし';
     }
 
     const isBound = player.effects.some(e => e.type === 'BIND');
@@ -245,6 +249,19 @@ export function updateUI() {
     }
 
     document.getElementById('btn-ready').disabled = !canConfirm;
+    {
+        const rb = document.getElementById('btn-ready');
+        const names = { CHARGE: 'ためる', ATTACK: 'こうげき', GUARD: 'まもる', SKILL: 'わざ' };
+        if (rb && rb.classList.contains('confirm-btn')) {
+            rb.innerText = selectedCmd && !isProc ? `「${names[selectedCmd]}」で決定` : '行動をえらんでね';
+        }
+    }
+    // つかうあんこが0の行動は、あんこの札を出さない
+    ['badge-charge-val', 'badge-attack-val', 'badge-guard-val', 'badge-skill-val'].forEach(id => {
+        const el = document.getElementById(id);
+        const wrap = el && el.closest && el.closest('.act-cost');
+        if (wrap) wrap.classList.toggle('cost-zero', el.innerText === '0' || el.innerText === '-');
+    });
     ['CHARGE', 'ATTACK', 'GUARD', 'SKILL'].forEach(c => {
         const b = document.getElementById(`cmd-${c}`);
 
@@ -298,20 +315,20 @@ export function showCommandDetail(command) {
 
     switch (command) {
         case 'CHARGE':
-            title = 'CHARGE';
-            description = `エネルギーを <span class="text-yellow-400 font-bold">${pChgE}</span> 獲得する`;
+            title = 'ためる';
+            description = `あんこを <span class="text-yellow-400 font-bold">${pChgE}</span> ためる`;
             icon = 'zap';
             color = 'text-yellow-400';
             break;
         case 'ATTACK':
-            title = 'ATTACK';
-            description = `敵に <span class="text-rose-400 font-bold">${pAtk}</span> ダメージを与える`;
+            title = 'こうげき';
+            description = `あいてに <span class="text-rose-400 font-bold">${pAtk}</span> ダメージ`;
             icon = 'sword';
             color = 'text-rose-400';
             break;
         case 'GUARD':
-            title = 'GUARD';
-            description = '敵の攻撃をブロックする';
+            title = 'まもる';
+            description = 'あいての攻撃をふせぐ';
             icon = 'shield';
             color = 'text-sky-400';
             break;
@@ -335,12 +352,8 @@ export function showCommandDetail(command) {
 
     if (title) {
         detailView.innerHTML = `
-            <div data-command="${command}" class="text-center bg-slate-900/80 p-4 rounded-2xl border-2 border-slate-700 backdrop-blur-sm animate-detailPopIn shadow-2xl">
-                <div class="flex items-center justify-center gap-2 mb-2">
-                    <i data-lucide="${icon}" class="w-5 h-5 ${color}"></i>
-                    <h3 class="font-orbitron text-lg font-bold ${color} uppercase">${title}</h3>
-                </div>
-                <p class="text-xs text-slate-300 font-bold max-w-[220px] leading-relaxed">${description}</p>
+            <div data-command="${command}" class="cmd-detail-strip cmd-detail-${command.toLowerCase()} animate-detailPopIn">
+                <b>${title}</b><span>${description}</span>
             </div>
         `;
         lucide.createIcons();
@@ -410,67 +423,7 @@ export function showDamageNumber(targetId, amount, type = 'DAMAGE') {
     }, 1000);
 }
 
-export function showActionAnim(targetId, type) {
-    const targetEl = document.getElementById(targetId);
-    if (!targetEl) return;
-
-    const overlay = document.createElement('div');
-    overlay.className = 'anim-overlay';
-
-    // Position relative to target
-    const rect = targetEl.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-
-    overlay.style.left = `${centerX}px`;
-    overlay.style.top = `${centerY}px`;
-
-    let icon = '', animClass = '';
-
-    if (type === 'ATTACK') {
-        icon = 'sword';
-        animClass = 'effect-slash';
-        overlay.innerHTML = `<i data-lucide="${icon}" class="${animClass} text-white"></i>`;
-    } else if (type === 'GUARD') {
-        icon = 'shield';
-        animClass = 'effect-shield';
-        overlay.innerHTML = `<i data-lucide="${icon}" class="${animClass}"></i>`;
-    } else if (type === 'CHARGE') {
-        icon = 'zap';
-        animClass = 'effect-charge';
-        overlay.innerHTML = `<i data-lucide="${icon}" class="${animClass}"></i>`;
-    } else if (type === 'CLASH') {
-        icon = 'sparkles'; // or 'zap-off'?? 'crosshair'?
-        animClass = 'effect-clash';
-        overlay.innerHTML = `<i data-lucide="${icon}" class="${animClass} text-white"></i>`;
-    } else if (type === 'BLOCK') {
-        icon = 'shield';
-        animClass = 'effect-block';
-        overlay.innerHTML = `<i data-lucide="${icon}" class="${animClass}"></i>`;
-    } else if (type === 'ATTACK_HEAVY') {
-        icon = 'sword';
-        animClass = 'effect-slash-heavy';
-        overlay.innerHTML = `<i data-lucide="${icon}" class="${animClass} text-rose-500"></i>`;
-    } else if (type === 'ATTACK_BLOCKED') {
-        icon = 'sword';
-        animClass = 'effect-slash-blocked';
-        overlay.innerHTML = `<i data-lucide="${icon}" class="${animClass} text-slate-400"></i>`;
-    } else if (type === 'GUARD_WEAK') {
-        icon = 'shield';
-        animClass = 'effect-guard-weak';
-        overlay.innerHTML = `<i data-lucide="${icon}" class="${animClass}"></i>`;
-    } else if (type === 'BLOCK_HEAVY') {
-        icon = 'shield';
-        animClass = 'effect-block';
-        // Reuse block but maybe add a class to make it brighter/bigger if needed?
-        // For now standard block is fine or we can add a modifier
-        overlay.innerHTML = `<i data-lucide="${icon}" class="${animClass} drop-shadow-[0_0_15px_rgba(56,189,248,1)]"></i>`;
-    }
-
-    document.body.appendChild(overlay);
-    lucide.createIcons();
-
-    setTimeout(() => {
-        if (overlay.parentNode) document.body.removeChild(overlay);
-    }, 1000);
+// 行動の演出は battleFx.js（カードが動き、当たった所に光や火花が出る）
+export function showActionAnim(anim, isPlayer) {
+    playActionFx(anim, isPlayer);
 }
