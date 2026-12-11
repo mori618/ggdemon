@@ -46,7 +46,7 @@
             <h1
                 class="font-orbitron text-6xl md:text-8xl font-black bg-gradient-to-b from-yellow-50 via-amber-100 to-amber-300 bg-clip-text text-transparent title-glow px-4">
                 バトル</h1>
-            <p class="mt-4 font-orbitron on-sky font-bold tracking-[0.5em] text-xs uppercase">
+            <p class="title-sub">
                 えんにちの たい焼き たいけつ</p>
         </div>
 
@@ -88,7 +88,7 @@
         class="fixed inset-0 z-[100] flex flex-col items-center justify-start p-6 bg-slate-950 hidden text-white overflow-hidden">
         <div class="w-full max-w-xl flex justify-between items-center mt-6 mb-8">
             <button onclick="backToTitle()"
-                class="flex items-center gap-2 on-sky transition-colors">
+                class="back-pill flex items-center gap-2 transition-colors">
                 <i data-lucide="arrow-left" class="w-5 h-5"></i>
                 <span class="font-black font-orbitron text-xs uppercase tracking-widest">もどる</span>
             </button>
@@ -414,6 +414,9 @@
             </div>
 
             <div id="player-effects-display" class="flex gap-2 mt-2 h-6"></div>
+            <div class="fighter-info">
+            <span id="player-name-label"
+                class="fighter-name text-[10px] md:text-xs font-black text-blue-900 tracking-[0.2em] mt-3 uppercase font-orbitron text-center">あなた</span>
             <div class="stat-chips">
                 <span class="stat-chip"><small>ためる</small><b id="player-chge-val">+1</b></span>
                 <span class="stat-chip"><small>攻撃</small><b id="player-atk-val">1</b></span>
@@ -422,8 +425,7 @@
             <div class="anko-caption">あんこ <b id="player-energy-count">0</b> / <span id="player-energy-goal">0</span><small>全部たまったら勝ち</small></div>
             <div id="player-energy-bar" class="flex flex-wrap gap-1 justify-center max-w-[140px]"></div>
             <div id="player-series-stars" class="hidden series-stars mt-2"></div>
-            <span id="player-name-label"
-                class="text-[10px] md:text-xs font-black text-blue-900 tracking-[0.2em] mt-3 uppercase font-orbitron text-center">あなた</span>
+            </div>
         </div>
 
         <div
@@ -466,6 +468,9 @@
                     レベル1</div>
             </div>
             <div id="cpu-effects-display" class="flex gap-2 mt-2 h-6"></div>
+            <div class="fighter-info">
+            <span id="cpu-name-label"
+                class="fighter-name text-[10px] md:text-xs font-black text-rose-900 tracking-[0.2em] mt-3 uppercase font-orbitron text-center">あいて</span>
             <div class="stat-chips">
                 <span class="stat-chip"><small>ためる</small><b id="cpu-chge-val">+1</b></span>
                 <span class="stat-chip"><small>攻撃</small><b id="cpu-atk-val">1</b></span>
@@ -474,8 +479,7 @@
             <div class="anko-caption">あんこ <b id="cpu-energy-count">0</b> / <span id="cpu-energy-goal">0</span><small>全部たまったら勝ち</small></div>
             <div id="cpu-energy-bar" class="flex flex-wrap gap-1 justify-center max-w-[140px]"></div>
             <div id="cpu-series-stars" class="hidden series-stars mt-2"></div>
-            <span id="cpu-name-label"
-                class="text-[10px] md:text-xs font-black text-rose-900 tracking-[0.2em] mt-3 uppercase font-orbitron text-center">あいて</span>
+            </div>
         </div>
 
         <!-- イベント時のアイテム選択エリア -->
@@ -535,7 +539,7 @@
                         class="effect-label" id="eff-skill">わざ</span></button>
             </div>
 
-            <div class="mt-2 font-orbitron text-[10px] font-black on-sky tracking-[0.2em]">ターン <span
+            <div class="turn-pill">ターン <span
                     id="turn-display">1</span></div>
         </div>
 

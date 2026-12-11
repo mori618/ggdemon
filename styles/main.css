@@ -1342,3 +1342,135 @@ html.debug .dev-only { display: block !important; }
     vertical-align: -1px;
 }
 .stat-badge { min-width: 34px; }
+
+/* ===== 見やすさの直し（2026-12-11 森さん「視認性悪い」） ===== */
+/* 小さい文字は太い装飾フォントだとつぶれるので、読みやすい字にして少し大きく */
+html body [class*="text-[8px]"],
+html body [class*="text-[9px]"] { font-size: 11px !important; }
+html body [class*="text-[10px]"] { font-size: 12px !important; }
+html body .font-orbitron.text-xs,
+html body .font-orbitron[class*="text-[8px]"],
+html body .font-orbitron[class*="text-[9px]"],
+html body .font-orbitron[class*="text-[10px]"],
+html body .font-orbitron[class*="text-[11px]"] {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 900;
+    font-style: normal;
+    letter-spacing: 0.02em;
+}
+
+/* 体力の札: 濃い地に白い字（前の色指定で字が地と同じ色になっていた） */
+html body .hp-text {
+    color: #fff7e6;
+    text-shadow: none;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    padding: 1px 12px;
+}
+
+/* バトルの地の絵を少し落ち着かせて、手前の文字を目立たせる */
+body,
+body.bg-slate-950 {
+    background-image:
+        linear-gradient(180deg, rgba(255, 238, 210, 0.62), rgba(255, 238, 210, 0.38) 60%, rgba(255, 238, 210, 0.12)),
+        url('../ui/bg-battle.webp');
+}
+/* キャラの枠は不透明に */
+html body #player-card { background: rgba(232, 240, 255, 0.95); border-color: #2f4f86; }
+html body #cpu-card { background: rgba(255, 236, 230, 0.95); border-color: #a8322a; }
+.side-tag { font-size: 14px; padding: 2px 14px; }
+
+/* キャラの下の情報は、ひとつの濃い板にまとめる */
+.fighter-info {
+    margin-top: 6px;
+    padding: 6px 6px 8px;
+    width: 100%;
+    max-width: 168px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    background: rgba(42, 23, 9, 0.88);
+    border: 2px solid #2a1709;
+    border-radius: 14px;
+}
+html body .fighter-info .fighter-name {
+    margin: 0;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px !important;
+    letter-spacing: 0.04em;
+    color: #fff7e6;
+}
+.fighter-info .stat-chips { margin: 0; }
+.fighter-info .stat-chip { background: rgba(255, 247, 230, 0.12); min-width: 44px; }
+.stat-chip small { font-size: 10px; opacity: 1; color: #fde9cc; }
+.stat-chip b { font-size: 16px; }
+.fighter-info .anko-caption { margin: 2px 0 0; color: #fff7e6; font-size: 13px; }
+.fighter-info .anko-caption b { font-size: 16px; color: #fde68a; }
+.fighter-info .anko-caption small { color: #fde9cc; font-size: 11px; }
+.fighter-info .energy-dot {
+    width: 13px;
+    height: 13px;
+    background: rgba(255, 247, 230, 0.15);
+    border: 1px solid rgba(255, 247, 230, 0.55);
+}
+.fighter-info .energy-dot.energy-active { border-color: #fde68a; }
+
+/* 上のタイトルの小さい字は消して、勝ちかたの一行を読みやすく */
+header h1.on-sky { display: none; }
+.battle-goal-hint { font-size: 13px; margin-top: -10px; }
+html body .streak-badge {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px !important;
+    background: rgba(42, 23, 9, 0.88);
+    color: #fff7e6;
+    padding: 2px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+}
+
+.turn-pill {
+    margin-top: 6px;
+    padding: 1px 12px;
+    font-size: 13px;
+    font-weight: 900;
+    color: #fff7e6;
+    background: rgba(42, 23, 9, 0.85);
+    border-radius: 999px;
+}
+
+/* キャラ選び */
+html body .char-pick-card { background-color: #6e3b18; }
+.char-pick-name {
+    font-size: 17px;
+    font-weight: 900;
+    color: #fff7e6;
+}
+html body #select-title {
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: rgba(42, 23, 9, 0.85);
+    color: #fff7e6;
+    -webkit-text-stroke: 0;
+    text-shadow: none;
+    font-size: clamp(15px, 4.6vw, 22px);
+}
+html body .level-btn { color: #fff7e6 !important; background-color: #6e3b18; }
+html body .level-btn.selected { background-color: #2f4f86; border-color: #fff7e6; }
+
+/* タイトルの小さい説明文 */
+.title-sub {
+    margin-top: 10px;
+    padding: 3px 14px;
+    font-size: 13px;
+    font-weight: 900;
+    color: #fff7e6;
+    background: rgba(42, 23, 9, 0.75);
+    border-radius: 999px;
+}
+.back-pill {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(42, 23, 9, 0.85);
+    color: #fff7e6;
+}

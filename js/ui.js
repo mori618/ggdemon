@@ -13,7 +13,7 @@ export function renderChars(handleCharSelect) {
     // --- RANDOM CARD ---
     const rndDiv = document.createElement('div');
     // 横長にするため flex-row を採用
-    rndDiv.className = "bg-slate-900 border-2 border-slate-700 p-4 rounded-2xl cursor-pointer hover:border-sky-500 hover:bg-slate-800/50 active:scale-[0.98] transition-all flex items-center gap-4 group";
+    rndDiv.className = "char-pick-card bg-slate-900 border-2 border-slate-700 p-4 rounded-2xl cursor-pointer hover:border-sky-500 hover:bg-slate-800/50 active:scale-[0.98] transition-all flex items-center gap-4 group";
     rndDiv.onclick = () => handleCharSelect('RANDOM');
     rndDiv.innerHTML = `
         <div class="w-12 h-12 rounded-xl bg-slate-800 flex items-center justify-center text-sky-400 group-hover:rotate-12 transition-transform">
@@ -37,7 +37,7 @@ export function renderChars(handleCharSelect) {
 
         const div = document.createElement('div');
         // w-fullで横幅いっぱいに使いつつ、内部をFlexで左右に分ける
-        div.className = "bg-slate-900 border-2 border-slate-800 p-4 rounded-2xl cursor-pointer hover:border-emerald-500 hover:bg-slate-800/40 active:scale-[0.98] transition-all flex flex-col sm:flex-row items-center sm:items-start gap-4 text-white";
+        div.className = "char-pick-card bg-slate-900 border-2 border-slate-800 p-4 rounded-2xl cursor-pointer hover:border-emerald-500 hover:bg-slate-800/40 active:scale-[0.98] transition-all flex flex-col sm:flex-row items-center sm:items-start gap-4 text-white";
         div.onclick = () => handleCharSelect(c.id);
 
         div.innerHTML = `
@@ -46,7 +46,7 @@ export function renderChars(handleCharSelect) {
                     ${charIconHtml(c, 'w-12 h-12')}
                 </div>
                 <div class="text-left sm:text-center">
-                    <div class="font-black text-[10px] uppercase font-orbitron tracking-wider">${c.name}</div>
+                    <div class="char-pick-name">${c.name}</div>
                     <!-- <div class="text-[9px] text-slate-500 font-bold italic line-clamp-1 uppercase mt-0.5">"${c.tagline}"</div> -->
                 </div>
             </div>
