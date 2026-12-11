@@ -1292,7 +1292,7 @@ html.debug .dev-only { display: block !important; }
     z-index: 30;
 }
 .side-tag {
-    margin-bottom: 30px;
+    margin-bottom: 42px;
     padding: 2px 12px;
     font-size: 12px;
     font-weight: 900;

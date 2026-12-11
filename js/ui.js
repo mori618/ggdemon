@@ -20,8 +20,8 @@ export function renderChars(handleCharSelect) {
             <i data-lucide="shuffle" class="w-6 h-6"></i>
         </div>
         <div class="text-left">
-            <div class="font-black text-sm uppercase font-orbitron text-white">Random Select</div>
-            <div class="text-[10px] text-slate-500 font-bold italic uppercase">Surprise Me</div>
+            <div class="font-black text-sm uppercase font-orbitron text-white">おまかせ</div>
+            <div class="text-[10px] text-slate-500 font-bold italic uppercase">どれになるかはお楽しみ</div>
         </div>
     `;
     grid.appendChild(rndDiv);
@@ -29,7 +29,7 @@ export function renderChars(handleCharSelect) {
     // --- CHARACTER CARDS ---
     CHARACTERS.forEach(c => {
         const stats = [
-            { icon: 'heart', val: c.hp, style: c.hp >= 5 ? 'text-rose-500 fill-rose-500/20' : 'text-rose-400', label: 'HP' },
+            { icon: 'heart', val: c.hp, style: c.hp >= 5 ? 'text-rose-500 fill-rose-500/20' : 'text-rose-400', label: '体力' },
             { icon: 'sword', val: c.atk, style: c.atk >= 3 ? 'text-red-500 fill-red-500/20' : 'text-red-400', label: '攻撃' },
             { icon: 'zap', val: `+${c.chgE}`, style: c.chgE >= 2 ? 'text-yellow-400 fill-yellow-400/20' : 'text-yellow-400', label: 'ためる' },
             { icon: 'battery', val: c.startE, style: c.startE >= 3 ? 'text-emerald-400 fill-emerald-400/20' : 'text-emerald-400', label: 'はじめ' }

@@ -25,7 +25,7 @@ window.onload = () => {
         try {
             const data = JSON.parse(localStorage.getItem('ggdemon_save'));
             if (data.gameMode === 'normal') {
-                btn.innerText = 'つづきから（コンピューター対戦）';
+                btn.innerText = 'つづきから（対戦）';
             } else if (data.gameMode === 'tower') {
                 btn.innerText = 'つづきから（塔）';
             }

@@ -22,6 +22,7 @@ export const onlineHooks = {
 const isOnlineMode = () => gameState.gameMode === GAME_MODES.ONLINE;
 
 // オンライン対戦を終了状態にする（降参・切断など、盤面の決着以外で終わる場合にも使う）
+const AI_LEVEL_LABELS = { EASY: 'やさしい', NORMAL: 'ふつう', HARD: 'むずかしい', MASTER: 'たつじん', EXPERT: 'たつじん' };
 const RESULT_LABELS = { VICTORY: 'かち', DEFEAT: 'まけ', DRAW: 'ひきわけ' };
 
 export function endOnlineBattle(resultLabel = 'ENDED', reason = '') {
@@ -140,7 +141,7 @@ export function setupBattleState() {
             badgeText = 'ボス';
             badgeClass = 'bg-purple-600 animate-pulse';
         } else if (gameState.cpu.id === TREASURE_MONSTER.id) {
-            badgeText = 'TREASURE';
+            badgeText = 'たからばこ';
             badgeClass = 'bg-amber-600';
         }
 
@@ -149,12 +150,12 @@ export function setupBattleState() {
         badge.classList.remove('hidden');
     } else if (isOnlineMode()) {
         gameState.playerSkill = null;
-        badge.innerText = "ONLINE";
+        badge.innerText = "オンライン";
         badge.classList.add('bg-blue-600');
         badge.classList.remove('hidden');
     } else {
         gameState.playerSkill = null;
-        badge.innerText = gameState.aiLevel;
+        badge.innerText = AI_LEVEL_LABELS[gameState.aiLevel] || gameState.aiLevel;
         badge.classList.add('bg-rose-600');
         badge.classList.remove('hidden');
     }
@@ -2200,7 +2201,7 @@ export function resumeGame() {
                 badgeText = 'ボス';
                 badgeClass = 'bg-purple-600 animate-pulse';
             } else if (gameState.cpu.id === TREASURE_MONSTER.id) {
-                badgeText = 'TREASURE';
+                badgeText = 'たからばこ';
                 badgeClass = 'bg-amber-600';
             }
 
@@ -2208,7 +2209,7 @@ export function resumeGame() {
             badge.classList.add(...badgeClass.split(' '));
             badge.classList.remove('hidden');
         } else {
-            badge.innerText = gameState.aiLevel;
+            badge.innerText = AI_LEVEL_LABELS[gameState.aiLevel] || gameState.aiLevel;
             badge.classList.add('bg-rose-600');
             badge.classList.remove('hidden');
         }
