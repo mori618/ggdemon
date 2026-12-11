@@ -25,12 +25,12 @@ window.onload = () => {
         try {
             const data = JSON.parse(localStorage.getItem('ggdemon_save'));
             if (data.gameMode === 'normal') {
-                btn.innerText = 'CONTINUE (VS CPU)';
+                btn.innerText = 'つづきから（コンピューター対戦）';
             } else if (data.gameMode === 'tower') {
-                btn.innerText = 'CONTINUE (TOWER)';
+                btn.innerText = 'つづきから（塔）';
             }
         } catch (e) {
-            btn.innerText = 'CONTINUE';
+            btn.innerText = 'つづきから';
         }
     }
 };
@@ -78,7 +78,7 @@ function showOnlineCharSelect() {
     document.getElementById('online-screen').classList.add('hidden');
     document.getElementById('select-screen').classList.remove('hidden');
     document.getElementById('difficulty-selector').classList.add('hidden');
-    document.getElementById('select-title').innerText = "Select Your Hero";
+    document.getElementById('select-title').innerText = "自分のたい焼きをえらぶ";
     renderChars(handleCharSelect);
 }
 
@@ -117,7 +117,7 @@ window.goToSelection = (mode) => {
     document.getElementById('online-screen').classList.add('hidden');
     document.getElementById('select-screen').classList.remove('hidden');
     document.getElementById('difficulty-selector').classList.add('hidden');
-    document.getElementById('select-title').innerText = "Select Your Hero";
+    document.getElementById('select-title').innerText = "自分のたい焼きをえらぶ";
     renderChars(handleCharSelect);
 };
 
@@ -258,28 +258,28 @@ window.openStatusOverlay = (side) => {
             <p class="text-[10px] text-slate-500 italic mb-6">"${baseChar.tagline}"</p>
             <div class="w-full space-y-3 text-left">
                 <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest font-orbitron">Health</span>
-                    <span class="font-black text-white font-orbitron">${char.hp} MAX</span>
+                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest font-orbitron">体力</span>
+                    <span class="font-black text-white font-orbitron">${char.hp}</span>
                 </div>
                 <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest font-orbitron">Atk Power</span>
-                    <span class="font-black text-rose-400 font-orbitron">${char.atk} DMG</span>
+                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest font-orbitron">攻撃力</span>
+                    <span class="font-black text-rose-400 font-orbitron">${char.atk}ダメージ</span>
                 </div>
                 <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest font-orbitron">Atk Cost</span>
-                    <span class="font-black text-yellow-400 font-orbitron">${char.atkC} ENERGY</span>
+                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest font-orbitron">攻撃に使うあんこ</span>
+                    <span class="font-black text-yellow-400 font-orbitron">${char.atkC}こ</span>
                 </div>
                 <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest font-orbitron">Charge Efficiency</span>
-                    <span class="font-black text-emerald-400 font-orbitron">+${char.chgE} / TURN</span>
+                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest font-orbitron">1回でためる量</span>
+                    <span class="font-black text-emerald-400 font-orbitron">+${char.chgE}こ</span>
                 </div>
                 <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest font-orbitron">Guard Cost</span>
-                    <span class="font-black text-sky-400 font-orbitron">${char.grdC} ENERGY</span>
+                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest font-orbitron">まもるのに使うあんこ</span>
+                    <span class="font-black text-sky-400 font-orbitron">${char.grdC}こ</span>
                 </div>
                 <div class="flex justify-between items-center">
-                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest font-orbitron">Victory Goal</span>
-                    <span class="font-black text-amber-500 font-orbitron">${char.winE} ENERGY</span>
+                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest font-orbitron">勝つのに必要なあんこ</span>
+                    <span class="font-black text-amber-500 font-orbitron">${char.winE}こ</span>
                 </div>
             </div>
         </div>
@@ -319,7 +319,7 @@ window.confirmCommand = () => {
     gameState.isProc = true;
     sound.playSE('ready');
     document.getElementById('command-wrapper').classList.add('ui-hidden');
-    setMessage("BATTLE!!");
+    setMessage("勝負！");
     showCommandDetail(null);
     // CPUの行動を決めた時点で保存し、リロードによるやり直しを防ぐ
     const pM = gameState.selectedCmd;
@@ -342,7 +342,7 @@ window.backToTitle = () => {
 };
 
 window.confirmCharChoice = (id) => {
-    const char = (id === 'RANDOM') ? { name: 'RANDOM SELECT' } : CHARACTERS.find(c => c.id === id);
+    const char = (id === 'RANDOM') ? { name: 'おまかせ' } : CHARACTERS.find(c => c.id === id);
     const overlay = document.getElementById('confirm-overlay');
     const msg = document.getElementById('confirm-dialog-message');
     const okBtn = document.getElementById('confirm-ok-btn');
@@ -388,7 +388,7 @@ function executeCharSelect(id) {
             document.getElementById('tower-difficulty-screen').classList.remove('hidden');
         } else {
             gameState.selectionState = 'CPU';
-            document.getElementById('select-title').innerText = "Pick CPU Hero";
+            document.getElementById('select-title').innerText = "あいてのたい焼きをえらぶ";
             document.getElementById('difficulty-selector').classList.remove('hidden');
             renderChars(handleCharSelect);
         }

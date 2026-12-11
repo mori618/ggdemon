@@ -1270,3 +1270,75 @@ body.bg-slate-950 {
 .command-btn.selected {
     border-color: #fff7e6;
 }
+
+/* 開発用のボタンは ?debug=1 のときだけ出す */
+.dev-only { display: none !important; }
+html.debug .dev-only { display: block !important; }
+
+/* バトル画面: だれが自分か、数字が何か、どうすれば勝ちかを見せる */
+.battle-goal-hint {
+    margin: -6px auto 0;
+    padding: 3px 12px;
+    width: fit-content;
+    max-width: 94vw;
+    font-size: 12px;
+    font-weight: 900;
+    color: #fff7e6;
+    background: rgba(90, 45, 18, 0.85);
+    border: 2px solid #2a1709;
+    border-radius: 999px;
+    text-align: center;
+    position: relative;
+    z-index: 30;
+}
+.side-tag {
+    margin-bottom: 30px;
+    padding: 2px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    color: #fff;
+    border: 2px solid #2a1709;
+    border-radius: 999px;
+    letter-spacing: 0.1em;
+}
+.side-you { background: #2f4f86; }
+.side-opp { background: #a8322a; }
+.stat-chips {
+    display: flex;
+    gap: 3px;
+    margin-top: 2px;
+}
+.stat-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 36px;
+    padding: 2px 4px;
+    background: rgba(42, 23, 9, 0.82);
+    border-radius: 8px;
+    line-height: 1.1;
+    color: #fff7e6;
+}
+.stat-chip small { font-size: 8px; font-weight: 700; white-space: nowrap; opacity: 0.85; }
+.stat-chip b { font-size: 13px; font-weight: 900; }
+.anko-caption {
+    margin: 4px 0 2px;
+    font-size: 11px;
+    font-weight: 900;
+    color: #5a2a10;
+    text-align: center;
+    line-height: 1.2;
+}
+.anko-caption b { font-size: 14px; }
+.anko-caption small { display: block; font-size: 9px; font-weight: 700; color: #7e4520; }
+.effect-label { text-transform: none; white-space: nowrap; }
+.stat-badge::before {
+    content: "";
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 1px;
+    background: url('../ui/energy.webp') center / contain no-repeat;
+    vertical-align: -1px;
+}
+.stat-badge { min-width: 34px; }

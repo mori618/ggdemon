@@ -87,8 +87,8 @@ describe('UI Logic', () => {
 
             expect(document.getElementById('player-hp-bar').style.width).toBe('50%');
             expect(document.getElementById('cpu-hp-bar').style.width).toBe('20%');
-            expect(document.getElementById('player-hp-text').innerText).toBe('HP 5 / 10');
-            expect(document.getElementById('cpu-hp-text').innerText).toBe('HP 2 / 10');
+            expect(document.getElementById('player-hp-text').innerText).toBe('体力 5 / 10');
+            expect(document.getElementById('cpu-hp-text').innerText).toBe('体力 2 / 10');
         });
 
         it('should disable buttons when energy is insufficient', () => {

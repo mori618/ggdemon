@@ -25,6 +25,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://unpkg.com/peerjs@1.5.0/dist/peerjs.min.js"></script>
     <link rel="stylesheet" href="styles/main.css">
+    <script>if (/[?&]debug=1/.test(location.search)) document.documentElement.classList.add('debug');</script>
 </head>
 
 <body class="bg-slate-950 select-none">
@@ -46,25 +47,22 @@
                 class="font-orbitron text-6xl md:text-8xl font-black bg-gradient-to-b from-yellow-50 via-amber-100 to-amber-300 bg-clip-text text-transparent title-glow px-4">
                 バトル</h1>
             <p class="mt-4 font-orbitron on-sky font-bold tracking-[0.5em] text-xs uppercase">
-                Taiyaki Battle</p>
+                えんにちの たい焼き たいけつ</p>
         </div>
 
         <div class="title-menu flex flex-col space-y-3 w-full max-w-[280px] mb-8">
             <button onclick="goToSelection('normal')"
-                class="bg-slate-100 text-slate-950 border-b-4 border-slate-400 py-5 rounded-2xl font-black font-orbitron text-2xl hover:scale-105 active:scale-95 transition-all shadow-xl uppercase">VSCPU</button>
+                class="bg-slate-100 text-slate-950 border-b-4 border-slate-400 py-5 rounded-2xl font-black font-orbitron text-2xl hover:scale-105 active:scale-95 transition-all shadow-xl uppercase">コンピューターと対戦</button>
             <button onclick="goToSelection('tower')"
-                class="bg-rose-600 text-white py-5 rounded-2xl font-black font-orbitron text-xl hover:scale-105 active:scale-95 transition-all shadow-xl uppercase border-b-4 border-rose-800">TOWER</button>
+                class="bg-rose-600 text-white py-5 rounded-2xl font-black font-orbitron text-xl hover:scale-105 active:scale-95 transition-all shadow-xl uppercase border-b-4 border-rose-800">塔にいどむ</button>
             <button id="continue-btn" onclick="continueGame()"
-                class="hidden bg-amber-600 text-white py-5 rounded-2xl font-black font-orbitron text-xl hover:scale-105 active:scale-95 transition-all shadow-xl uppercase border-b-4 border-amber-800">CONTINUE</button>
+                class="hidden bg-amber-600 text-white py-5 rounded-2xl font-black font-orbitron text-xl hover:scale-105 active:scale-95 transition-all shadow-xl uppercase border-b-4 border-amber-800">つづきから</button>
             <button onclick="showOnlineMenu()"
-                class="bg-blue-600 text-white py-5 rounded-2xl font-black font-orbitron text-xl hover:scale-105 active:scale-95 transition-all shadow-xl uppercase border-b-4 border-blue-800">ONLINE
-                VS</button>
+                class="bg-blue-600 text-white py-5 rounded-2xl font-black font-orbitron text-xl hover:scale-105 active:scale-95 transition-all shadow-xl uppercase border-b-4 border-blue-800">オンライン対戦</button>
             <button onclick="showTutorial()"
-                class="bg-slate-800 text-slate-300 py-4 rounded-2xl font-black font-orbitron text-lg hover:bg-slate-700 active:scale-95 transition-all uppercase w-full">How
-                to Play</button>
+                class="bg-slate-800 text-slate-300 py-4 rounded-2xl font-black font-orbitron text-lg hover:bg-slate-700 active:scale-95 transition-all uppercase w-full">あそびかた</button>
             <button onclick="downloadAllBattleLogs()"
-                class="bg-slate-900 border border-slate-700 text-sky-300 py-3 rounded-2xl font-bold font-orbitron text-sm hover:bg-slate-800 active:scale-95 transition-all uppercase w-full">Battle
-                Logs (JSON)</button>
+                class="dev-only bg-slate-900 border border-slate-700 text-sky-300 py-3 rounded-2xl font-bold font-orbitron text-sm hover:bg-slate-800 active:scale-95 transition-all uppercase w-full">たたかいの記録（開発用）</button>
         </div>
 
         <div class="title-volume w-full max-w-[280px] bg-slate-900/50 p-4 rounded-3xl border border-slate-800">
@@ -75,8 +73,7 @@
                 </button>
                 <div class="flex-1">
                     <div class="flex justify-between items-center mb-1">
-                        <span class="text-[9px] font-black text-slate-500 font-orbitron uppercase text-slate-400">Master
-                            Volume</span>
+                        <span class="text-[9px] font-black text-slate-500 font-orbitron uppercase text-slate-400">音の大きさ</span>
                         <span class="sync-vol-text text-[9px] font-black text-sky-400 font-orbitron">50%</span>
                     </div>
                     <input type="range" min="0" max="100" value="50" class="vol-slider sync-vol-slider"
@@ -93,22 +90,22 @@
             <button onclick="backToTitle()"
                 class="flex items-center gap-2 on-sky transition-colors">
                 <i data-lucide="arrow-left" class="w-5 h-5"></i>
-                <span class="font-black font-orbitron text-xs uppercase tracking-widest">Back</span>
+                <span class="font-black font-orbitron text-xs uppercase tracking-widest">もどる</span>
             </button>
             <h2 id="select-title"
                 class="text-2xl font-black font-orbitron text-center on-sky tracking-tighter uppercase">
-                Select Your Hero</h2>
+                自分のたい焼きをえらぶ</h2>
             <div class="w-10"></div> <!-- Spacer for centering -->
         </div>
         <div id="difficulty-selector" class="hidden w-full max-w-xl flex gap-3 mb-6">
             <button onclick="setAiLevel('EASY')" class="level-btn bg-slate-800 text-emerald-400"
-                id="lvl-EASY">EASY</button>
+                id="lvl-EASY">やさしい</button>
             <button onclick="setAiLevel('NORMAL')" class="level-btn bg-slate-800 text-sky-400 selected"
-                id="lvl-NORMAL">NORMAL</button>
+                id="lvl-NORMAL">ふつう</button>
             <button onclick="setAiLevel('HARD')" class="level-btn bg-slate-800 text-rose-400"
-                id="lvl-HARD">HARD</button>
+                id="lvl-HARD">むずかしい</button>
             <button onclick="setAiLevel('MASTER')" class="level-btn bg-slate-800 text-amber-400"
-                id="lvl-MASTER">MASTER</button>
+                id="lvl-MASTER">たつじん</button>
         </div>
         <div class="grid grid-cols-2 gap-3 w-full max-w-xl overflow-y-auto pb-10" id="char-grid"
             style="scrollbar-width: none;"></div>
@@ -119,30 +116,29 @@
         class="fixed inset-0 z-[110] flex flex-col items-center justify-center p-6 bg-slate-950 hidden text-white">
         <h2
             class="text-3xl font-black font-orbitron text-center mb-10 sky-heading tracking-tighter uppercase">
-            Choose Difficulty</h2>
+            むずかしさをえらぶ</h2>
         <div class="flex flex-col space-y-4 w-full max-w-[300px]">
             <button onclick="selectTowerDifficulty('EASY')"
                 class="group bg-slate-900 border-2 border-emerald-500/30 p-5 rounded-2xl hover:border-emerald-500 hover:bg-emerald-500/10 transition-all text-left">
                 <div class="flex justify-between items-center mb-1">
-                    <span class="font-black font-orbitron text-2xl text-emerald-400 uppercase">Easy</span>
-                    <span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-bold">LIVES:
-                        3</span>
+                    <span class="font-black font-orbitron text-2xl text-emerald-400 uppercase">やさしい</span>
+                    <span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-bold">やりなおし 3回</span>
                 </div>
                 <p class="text-[10px] text-slate-500 font-bold uppercase">敵が弱く、初心者向けのモードです</p>
             </button>
             <button onclick="selectTowerDifficulty('NORMAL')"
                 class="group bg-slate-900 border-2 border-sky-500/30 p-5 rounded-2xl hover:border-sky-500 hover:bg-sky-500/10 transition-all text-left">
                 <div class="flex justify-between items-center mb-1">
-                    <span class="font-black font-orbitron text-2xl text-sky-400 uppercase">Normal</span>
-                    <span class="text-[10px] bg-sky-500/20 text-sky-400 px-2 py-0.5 rounded font-bold">LIVES: 2</span>
+                    <span class="font-black font-orbitron text-2xl text-sky-400 uppercase">ふつう</span>
+                    <span class="text-[10px] bg-sky-500/20 text-sky-400 px-2 py-0.5 rounded font-bold">やりなおし 2回</span>
                 </div>
                 <p class="text-[10px] text-slate-500 font-bold uppercase">標準的な難易度。残機は2つです</p>
             </button>
             <button onclick="selectTowerDifficulty('HARD')"
                 class="group bg-slate-900 border-2 border-rose-500/30 p-5 rounded-2xl hover:border-rose-500 hover:bg-rose-500/10 transition-all text-left">
                 <div class="flex justify-between items-center mb-1">
-                    <span class="font-black font-orbitron text-2xl text-rose-500 uppercase">Hard</span>
-                    <span class="text-[10px] bg-rose-500/20 text-rose-500 px-2 py-0.5 rounded font-bold">LIVES: 1</span>
+                    <span class="font-black font-orbitron text-2xl text-rose-500 uppercase">むずかしい</span>
+                    <span class="text-[10px] bg-rose-500/20 text-rose-500 px-2 py-0.5 rounded font-bold">やりなおし 1回</span>
                 </div>
                 <p class="text-[10px] text-slate-500 font-bold uppercase">敵が強く、高レアスキルの出現率アップ</p>
             </button>
@@ -156,48 +152,48 @@
             <header class="w-full flex justify-between items-center mb-8">
                 <h2
                     class="text-2xl font-black font-orbitron sky-heading uppercase">
-                    Manual</h2>
+                    あそびかた</h2>
                 <button onclick="hideTutorial()"
-                    class="p-2 bg-slate-900 border-2 border-slate-800 rounded-xl text-white font-bold px-4 hover:bg-slate-800">CLOSE</button>
+                    class="p-2 bg-slate-900 border-2 border-slate-800 rounded-xl text-white font-bold px-4 hover:bg-slate-800">とじる</button>
             </header>
 
             <section class="mb-8">
-                <h3 class="text-emerald-400 font-black text-sm mb-3 uppercase tracking-widest font-orbitron">Basic Rule
+                <h3 class="text-emerald-400 font-black text-sm mb-3 uppercase tracking-widest font-orbitron">きほんのルール
                 </h3>
                 <div class="rule-card">
                     <p class="text-sm font-bold leading-relaxed text-slate-200">
                         ターンごとにコマンドを選び、相手と同時に公開します。<br>
-                        <span class="text-rose-400 font-black">相手のHPを0にする</span> か、<br>
-                        <span class="text-yellow-400 font-black">勝利必要エネルギー(WinE)を溜める</span> と勝利です。
+                        <span class="text-rose-400 font-black">相手の体力を0にする</span> か、<br>
+                        <span class="text-yellow-400 font-black">エネルギー（あんこ）を決まった数までためる</span> と勝利です。
                     </p>
                 </div>
             </section>
 
             <section class="mb-8">
-                <h3 class="text-sky-400 font-black text-sm mb-3 uppercase tracking-widest font-orbitron">Commands</h3>
+                <h3 class="text-sky-400 font-black text-sm mb-3 uppercase tracking-widest font-orbitron">えらべる行動</h3>
                 <div class="space-y-3">
                     <div class="flex items-start gap-3 bg-slate-900/50 p-3 rounded-xl border border-slate-800">
                         <i data-lucide="zap" class="w-5 h-5 text-emerald-400 mt-1"></i>
-                        <p class="text-xs text-slate-300"><b>CHARGE:</b> エネルギーを獲得します。溜めるほど勝利に近づきます。</p>
+                        <p class="text-xs text-slate-300"><b>ためる:</b> エネルギーを獲得します。溜めるほど勝利に近づきます。</p>
                     </div>
                     <div class="flex items-start gap-3 bg-slate-900/50 p-3 rounded-xl border border-slate-800">
                         <i data-lucide="sword" class="w-5 h-5 text-rose-400 mt-1"></i>
-                        <p class="text-xs text-slate-300"><b>ATTACK:</b>
-                            エネルギーを消費して攻撃。相手がチャージ中なら大ダメージ。攻撃同士はATKが高い方が一方的に勝ちます。</p>
+                        <p class="text-xs text-slate-300"><b>こうげき:</b>
+                            エネルギーを使って攻撃。相手がためている時なら大ダメージ。おたがい攻撃した時は、攻撃力が高い方が勝ちます。</p>
                     </div>
                     <div class="flex items-start gap-3 bg-slate-900/50 p-3 rounded-xl border border-slate-800">
                         <i data-lucide="shield" class="w-5 h-5 text-sky-400 mt-1"></i>
-                        <p class="text-xs text-slate-300"><b>GUARD:</b> 相手の攻撃を無効化します。</p>
+                        <p class="text-xs text-slate-300"><b>まもる:</b> 相手の攻撃を無効化します。</p>
                     </div>
                     <div class="flex items-start gap-3 bg-slate-900/50 p-3 rounded-xl border border-slate-800">
                         <i data-lucide="star" class="w-5 h-5 text-purple-400 mt-1"></i>
-                        <p class="text-xs text-slate-300"><b>SKILL:</b> 強力な特殊能力。TOWERモードでは報酬として新しいスキルを獲得できます。</p>
+                        <p class="text-xs text-slate-300"><b>わざ:</b> 強い特別なわざ。塔モードでは、ごほうびで新しいわざがもらえます。</p>
                     </div>
                 </div>
             </section>
 
             <section class="mb-8">
-                <h3 class="text-amber-400 font-black text-sm mb-3 uppercase tracking-widest font-orbitron">Tower Mode
+                <h3 class="text-amber-400 font-black text-sm mb-3 uppercase tracking-widest font-orbitron">塔モード
                 </h3>
                 <div class="rule-card border-amber-500">
                     <p class="text-sm font-bold leading-relaxed text-slate-200">
@@ -212,14 +208,14 @@
         class="fixed inset-0 z-[120] flex flex-col items-center overflow-y-auto p-6 bg-slate-950 hidden text-white">
         <h2
             class="text-3xl font-black font-orbitron text-center mt-4 mb-6 sky-heading tracking-tighter uppercase">
-            Online Battle</h2>
+            オンライン対戦</h2>
 
         <!-- Profile -->
         <div id="online-profile"
             class="w-full max-w-[320px] bg-slate-900/60 border border-slate-800 rounded-2xl p-4 mb-4 flex items-center gap-3">
             <div class="flex-1 min-w-0 text-left">
                 <button onclick="onlineEditName()" class="flex items-center gap-2 max-w-full group">
-                    <span id="online-name" class="font-black text-base truncate">Player</span>
+                    <span id="online-name" class="font-black text-base truncate">プレイヤー</span>
                     <i data-lucide="pencil" class="w-3 h-3 text-slate-500 group-hover:text-sky-400 flex-shrink-0"></i>
                 </button>
                 <div class="text-[10px] text-slate-500 font-bold mt-1">
@@ -227,7 +223,7 @@
                 </div>
             </div>
             <div class="text-right">
-                <div class="text-[9px] font-black text-slate-500 font-orbitron uppercase tracking-widest">Rating</div>
+                <div class="text-[9px] font-black text-slate-500 font-orbitron uppercase tracking-widest">レート</div>
                 <div id="online-rating" class="font-orbitron font-black text-2xl text-amber-400">----</div>
             </div>
         </div>
@@ -251,31 +247,31 @@
 
         <!-- Lobby -->
         <div id="online-step-lobby" class="flex flex-col space-y-3 w-full max-w-[320px]">
-            <button id="btn-online-ranked" onclick="onlineStart('ranked')" class="bg-amber-500 text-slate-950 py-4 rounded-2xl font-black font-orbitron text-lg hover:scale-105 active:scale-95 transition-all shadow-xl uppercase w-full">Ranked Match
+            <button id="btn-online-ranked" onclick="onlineStart('ranked')" class="bg-amber-500 text-slate-950 py-4 rounded-2xl font-black font-orbitron text-lg hover:scale-105 active:scale-95 transition-all shadow-xl uppercase w-full">レート戦
                 <span class="block text-[10px] font-bold normal-case tracking-normal opacity-70">レート戦（勝敗でレートが変動）</span></button>
-            <button id="btn-online-casual" onclick="onlineStart('casual')" class="bg-sky-600 text-white py-4 rounded-2xl font-black font-orbitron text-lg hover:scale-105 active:scale-95 transition-all shadow-xl uppercase w-full">Random Match
+            <button id="btn-online-casual" onclick="onlineStart('casual')" class="bg-sky-600 text-white py-4 rounded-2xl font-black font-orbitron text-lg hover:scale-105 active:scale-95 transition-all shadow-xl uppercase w-full">だれかと対戦
                 <span class="block text-[10px] font-bold normal-case tracking-normal opacity-70">ランダムマッチ（レート変動なし）</span></button>
-            <button onclick="onlineShowFriend()" class="bg-emerald-600 text-white py-4 rounded-2xl font-black font-orbitron text-lg hover:scale-105 active:scale-95 transition-all shadow-xl uppercase w-full">Friend Match
+            <button onclick="onlineShowFriend()" class="bg-emerald-600 text-white py-4 rounded-2xl font-black font-orbitron text-lg hover:scale-105 active:scale-95 transition-all shadow-xl uppercase w-full">友だちと対戦
                 <span class="block text-[10px] font-bold normal-case tracking-normal opacity-70">フレンド戦（部屋コードで対戦）</span></button>
             <button id="btn-online-ranking" onclick="onlineShowRanking()"
-                class="bg-slate-900 border border-slate-700 text-amber-300 py-3 rounded-2xl font-bold font-orbitron text-sm hover:bg-slate-800 active:scale-95 transition-all uppercase w-full">Ranking</button>
+                class="bg-slate-900 border border-slate-700 text-amber-300 py-3 rounded-2xl font-bold font-orbitron text-sm hover:bg-slate-800 active:scale-95 transition-all uppercase w-full">ランキング</button>
             <button onclick="exitOnline()"
-                class="bg-slate-800 text-slate-300 py-4 rounded-2xl font-black font-orbitron text-lg hover:bg-slate-700 active:scale-95 transition-all uppercase w-full">Back</button>
+                class="bg-slate-800 text-slate-300 py-4 rounded-2xl font-black font-orbitron text-lg hover:bg-slate-700 active:scale-95 transition-all uppercase w-full">もどる</button>
         </div>
 
         <!-- Friend: create or join -->
         <div id="online-step-friend" class="hidden flex flex-col space-y-3 w-full max-w-[320px]">
-            <button onclick="onlineHostRoom()" class="bg-emerald-600 text-white py-4 rounded-2xl font-black font-orbitron text-lg hover:scale-105 active:scale-95 transition-all shadow-xl uppercase w-full">Create Room
+            <button onclick="onlineHostRoom()" class="bg-emerald-600 text-white py-4 rounded-2xl font-black font-orbitron text-lg hover:scale-105 active:scale-95 transition-all shadow-xl uppercase w-full">部屋をつくる
                 <span class="block text-[10px] font-bold normal-case tracking-normal opacity-70">部屋を作ってコードを伝える</span></button>
-            <button onclick="onlineShowJoin()" class="bg-sky-600 text-white py-4 rounded-2xl font-black font-orbitron text-lg hover:scale-105 active:scale-95 transition-all shadow-xl uppercase w-full">Join Room
+            <button onclick="onlineShowJoin()" class="bg-sky-600 text-white py-4 rounded-2xl font-black font-orbitron text-lg hover:scale-105 active:scale-95 transition-all shadow-xl uppercase w-full">部屋に入る
                 <span class="block text-[10px] font-bold normal-case tracking-normal opacity-70">教えてもらったコードで入る</span></button>
             <button onclick="onlineBackToLobby()"
-                class="bg-slate-800 text-slate-300 py-4 rounded-2xl font-black font-orbitron text-lg hover:bg-slate-700 active:scale-95 transition-all uppercase w-full">Back</button>
+                class="bg-slate-800 text-slate-300 py-4 rounded-2xl font-black font-orbitron text-lg hover:bg-slate-700 active:scale-95 transition-all uppercase w-full">もどる</button>
         </div>
 
         <!-- Friend: host waiting -->
         <div id="online-step-host" class="hidden flex flex-col items-center w-full max-w-[320px]">
-            <p class="text-slate-400 font-bold mb-2 uppercase text-xs tracking-widest">Room Code</p>
+            <p class="text-slate-400 font-bold mb-2 uppercase text-xs tracking-widest">部屋の番号</p>
             <div class="bg-slate-900 border-2 border-emerald-500 rounded-xl p-6 mb-3 w-full text-center">
                 <span id="online-room-code" class="font-orbitron text-4xl font-black text-white tracking-[0.3em]">······</span>
                 <p class="text-[10px] text-slate-500 mt-2">このコードを対戦相手に伝えてください</p>
@@ -286,41 +282,41 @@
                 <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
                 <span class="text-xs font-bold text-emerald-400 animate-pulse">相手の入室を待っています…</span>
             </div>
-            <button onclick="onlineCancel()" class="bg-slate-800 text-slate-300 py-3 px-8 rounded-xl font-black font-orbitron text-sm hover:bg-slate-700 active:scale-95 transition-all uppercase">Cancel</button>
+            <button onclick="onlineCancel()" class="bg-slate-800 text-slate-300 py-3 px-8 rounded-xl font-black font-orbitron text-sm hover:bg-slate-700 active:scale-95 transition-all uppercase">やめる</button>
         </div>
 
         <!-- Friend: join input -->
         <div id="online-step-join" class="hidden flex flex-col items-center w-full max-w-[320px]">
-            <p class="text-slate-400 font-bold mb-2 uppercase text-xs tracking-widest">Enter Room Code</p>
+            <p class="text-slate-400 font-bold mb-2 uppercase text-xs tracking-widest">部屋の番号を入れてね</p>
             <input type="text" id="online-join-input" placeholder="ABC234" maxlength="8" autocomplete="off"
                 autocapitalize="characters" onkeydown="if(event.key==='Enter')onlineJoinRoom()"
                 class="bg-slate-900 border-2 border-slate-700 rounded-xl p-4 mb-6 w-full text-center font-orbitron text-2xl font-bold text-white tracking-[0.3em] focus:border-blue-500 outline-none uppercase placeholder:text-slate-700 select-text">
-            <button onclick="onlineJoinRoom()" class="bg-blue-600 text-white py-4 rounded-2xl font-black font-orbitron text-lg hover:scale-105 active:scale-95 transition-all shadow-xl uppercase w-full mb-4">Connect</button>
-            <button onclick="onlineCancel()" class="bg-slate-800 text-slate-300 py-3 px-8 rounded-xl font-black font-orbitron text-sm hover:bg-slate-700 active:scale-95 transition-all uppercase">Cancel</button>
+            <button onclick="onlineJoinRoom()" class="bg-blue-600 text-white py-4 rounded-2xl font-black font-orbitron text-lg hover:scale-105 active:scale-95 transition-all shadow-xl uppercase w-full mb-4">つなぐ</button>
+            <button onclick="onlineCancel()" class="bg-slate-800 text-slate-300 py-3 px-8 rounded-xl font-black font-orbitron text-sm hover:bg-slate-700 active:scale-95 transition-all uppercase">やめる</button>
         </div>
 
         <!-- Friend: connecting -->
         <div id="online-step-connecting" class="hidden flex flex-col items-center w-full max-w-[320px]">
             <div class="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-6"></div>
-            <p class="text-slate-400 font-bold mb-2 uppercase text-xs tracking-widest">Connecting to</p>
+            <p class="text-slate-400 font-bold mb-2 uppercase text-xs tracking-widest">つないでいます</p>
             <p id="online-connecting-code" class="font-orbitron text-2xl font-black text-white tracking-[0.3em] mb-8"></p>
-            <button onclick="onlineCancel()" class="bg-slate-800 text-slate-300 py-3 px-8 rounded-xl font-black font-orbitron text-sm hover:bg-slate-700 active:scale-95 transition-all uppercase">Cancel</button>
+            <button onclick="onlineCancel()" class="bg-slate-800 text-slate-300 py-3 px-8 rounded-xl font-black font-orbitron text-sm hover:bg-slate-700 active:scale-95 transition-all uppercase">やめる</button>
         </div>
 
         <!-- Matchmaking -->
         <div id="online-step-searching" class="hidden flex flex-col items-center w-full max-w-[320px] mt-8">
             <div class="w-16 h-16 border-4 border-amber-400 border-t-transparent rounded-full animate-spin mb-6"></div>
-            <p id="online-search-mode" class="font-orbitron font-black text-xl uppercase mb-2">Ranked Match</p>
+            <p id="online-search-mode" class="font-orbitron font-black text-xl uppercase mb-2">レート戦</p>
             <p id="online-search-status" class="text-xs font-bold text-slate-400 mb-2">対戦相手を探しています…</p>
             <p id="online-search-time" class="font-orbitron text-sm text-slate-500 mb-8">0s</p>
-            <button onclick="onlineCancel()" class="bg-slate-800 text-slate-300 py-3 px-8 rounded-xl font-black font-orbitron text-sm hover:bg-slate-700 active:scale-95 transition-all uppercase">Cancel</button>
+            <button onclick="onlineCancel()" class="bg-slate-800 text-slate-300 py-3 px-8 rounded-xl font-black font-orbitron text-sm hover:bg-slate-700 active:scale-95 transition-all uppercase">やめる</button>
         </div>
 
         <!-- Ranking -->
         <div id="online-step-ranking" class="hidden flex flex-col items-center w-full max-w-[360px]">
-            <p class="text-slate-400 font-bold mb-3 uppercase text-xs tracking-widest">Ranking Top 50</p>
+            <p class="text-slate-400 font-bold mb-3 uppercase text-xs tracking-widest">ランキング 上位50人</p>
             <div id="online-ranking-list" class="w-full space-y-2 mb-6 text-xs text-slate-400"></div>
-            <button onclick="onlineBackToLobby()" class="bg-slate-800 text-slate-300 py-3 px-8 rounded-xl font-black font-orbitron text-sm hover:bg-slate-700 active:scale-95 transition-all uppercase">Back</button>
+            <button onclick="onlineBackToLobby()" class="bg-slate-800 text-slate-300 py-3 px-8 rounded-xl font-black font-orbitron text-sm hover:bg-slate-700 active:scale-95 transition-all uppercase">もどる</button>
         </div>
     </div>
 
@@ -344,11 +340,11 @@
         class="fixed inset-0 z-[180] overlay-bg flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
         <div
             class="w-full max-w-xs flex flex-col space-y-4 p-8 bg-slate-900 border-4 border-slate-800 rounded-[3rem] shadow-2xl text-center">
-            <h2 class="text-3xl font-black italic font-orbitron mb-2 text-white uppercase">Paused</h2>
+            <h2 class="text-3xl font-black italic font-orbitron mb-2 text-white uppercase">ひと休み中</h2>
             <div class="bg-slate-950/50 p-4 rounded-2xl border border-slate-800 mb-4 text-white">
                 <div class="flex justify-between items-center mb-2">
                     <span
-                        class="text-[10px] font-black text-slate-500 font-orbitron uppercase tracking-widest">Volume</span>
+                        class="text-[10px] font-black text-slate-500 font-orbitron uppercase tracking-widest">音の大きさ</span>
                     <span class="sync-vol-text text-[10px] font-black text-sky-400 font-orbitron">50%</span>
                 </div>
                 <input type="range" min="0" max="100" value="50" class="vol-slider sync-vol-slider"
@@ -388,7 +384,7 @@
                 class="text-xs font-black font-orbitron on-sky uppercase tracking-wider">
                 たい焼きバトル</h1>
             <div id="tower-indicator" class="hidden mt-1 flex gap-2">
-                <span class="streak-badge text-[10px] font-orbitron uppercase tracking-widest text-white">FLOOR <span id="current-floor-val">1</span> / BOSS IN <span id="boss-in-val">10</span></span>
+                <span class="streak-badge text-[10px] font-orbitron uppercase tracking-widest text-white"><span id="current-floor-val">1</span>階 / ボスまで <span id="boss-in-val">10</span></span>
                 <span class="streak-badge text-[10px] font-orbitron uppercase tracking-widest text-amber-400 flex items-center gap-1"><i data-lucide="coins" class="w-3 h-3"></i> <span id="player-gold-val">0</span></span>
             </div>
         </div>
@@ -400,15 +396,17 @@
                     data-lucide="pause" class="w-5 h-5 text-white"></i></button>
         </div>
     </header>
+    <p id="battle-goal-hint" class="battle-goal-hint">あんこを全部ためるか、あいての体力を0にしたら勝ち</p>
 
     <main class="flex-grow w-full max-w-4xl mx-auto flex flex-row items-center justify-around relative px-2">
         <!-- Player -->
         <div class="flex flex-col items-center w-1/3">
+            <div class="side-tag side-you">あなた</div>
             <div id="player-card" onclick="openStatusOverlay('PLAYER')"
                 class="char-card-clickable w-32 h-32 md:w-40 md:h-40 bg-blue-500/10 rounded-[2.5rem] border-4 border-blue-500/30 flex items-center justify-center shadow-2xl relative transition-all">
                 <div id="player-icon-container"></div>
                 <div class="absolute -top-6 left-0 right-0">
-                    <div id="player-hp-text" class="hp-text uppercase">HP 0 / 0</div>
+                    <div id="player-hp-text" class="hp-text uppercase">体力 0 / 0</div>
                     <div class="h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-700 mt-1">
                         <div id="player-hp-bar" class="hp-fill h-full bg-emerald-500 w-full"></div>
                     </div>
@@ -416,17 +414,16 @@
             </div>
 
             <div id="player-effects-display" class="flex gap-2 mt-2 h-6"></div>
-            <div class="status-info-bar text-white"><i data-lucide="zap" class="w-3 h-3 text-emerald-400"></i><span
-                    id="player-chge-val">1</span>
-                <div class="status-info-divider"></div><i data-lucide="sword" class="w-3 h-3 text-rose-400"></i><span
-                    id="player-atk-val">1</span>
-                <div class="status-info-divider"></div><i data-lucide="battery"
-                    class="w-3 h-3 text-yellow-400"></i><span id="player-cost-val">1</span>
+            <div class="stat-chips">
+                <span class="stat-chip"><small>ためる</small><b id="player-chge-val">+1</b></span>
+                <span class="stat-chip"><small>攻撃</small><b id="player-atk-val">1</b></span>
+                <span class="stat-chip"><small>攻撃に使う</small><b id="player-cost-val">1</b></span>
             </div>
+            <div class="anko-caption">あんこ <b id="player-energy-count">0</b> / <span id="player-energy-goal">0</span><small>全部たまったら勝ち</small></div>
             <div id="player-energy-bar" class="flex flex-wrap gap-1 justify-center max-w-[140px]"></div>
             <div id="player-series-stars" class="hidden series-stars mt-2"></div>
             <span id="player-name-label"
-                class="text-[10px] md:text-xs font-black text-blue-900 tracking-[0.2em] mt-3 uppercase font-orbitron text-center">PLAYER</span>
+                class="text-[10px] md:text-xs font-black text-blue-900 tracking-[0.2em] mt-3 uppercase font-orbitron text-center">あなた</span>
         </div>
 
         <div
@@ -434,7 +431,7 @@
             <!-- オンライン: 残り時間（画面中央） -->
             <div id="online-timer-wrap" class="hidden absolute top-2 left-1/2 -translate-x-1/2 flex flex-col items-center z-40">
                 <div id="online-timer" class="online-timer" title="残り時間（秒）">30</div>
-                <span class="text-[8px] font-black font-orbitron text-slate-500 tracking-[0.2em] mt-1">TIME</span>
+                <span class="text-[8px] font-black font-orbitron text-slate-500 tracking-[0.2em] mt-1">のこり時間</span>
             </div>
             <!-- オンライン: 相手の操作待ち表示 -->
             <div id="online-wait-panel" class="hidden fixed bottom-[14%] left-1/2 -translate-x-1/2 z-40">
@@ -453,11 +450,12 @@
 
         <!-- CPU -->
         <div id="enemy-area" class="flex flex-col items-center w-1/3">
+            <div class="side-tag side-opp">あいて</div>
             <div id="cpu-card" onclick="openStatusOverlay('CPU')"
                 class="char-card-clickable w-32 h-32 md:w-40 md:h-40 bg-rose-500/10 rounded-[2.5rem] border-4 border-rose-500/20 flex items-center justify-center shadow-2xl relative transition-all">
                 <div id="cpu-icon-container"></div>
                 <div class="absolute -top-6 left-0 right-0">
-                    <div id="cpu-hp-text" class="hp-text uppercase">HP 0 / 0</div>
+                    <div id="cpu-hp-text" class="hp-text uppercase">体力 0 / 0</div>
                     <div class="h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-700 mt-1">
                         <div id="cpu-hp-bar" class="hp-fill h-full bg-rose-500 w-full"></div>
                     </div>
@@ -465,20 +463,19 @@
 
                 <div id="cpu-level-badge"
                     class="absolute -bottom-2 -right-2 bg-rose-600 text-white text-[8px] font-black px-2 py-0.5 rounded italic font-orbitron hidden uppercase tracking-widest">
-                    LV.1</div>
+                    レベル1</div>
             </div>
             <div id="cpu-effects-display" class="flex gap-2 mt-2 h-6"></div>
-            <div class="status-info-bar text-white"><i data-lucide="zap" class="w-3 h-3 text-emerald-400"></i><span
-                    id="cpu-chge-val">1</span>
-                <div class="status-info-divider"></div><i data-lucide="sword" class="w-3 h-3 text-rose-400"></i><span
-                    id="cpu-atk-val">1</span>
-                <div class="status-info-divider"></div><i data-lucide="battery"
-                    class="w-3 h-3 text-yellow-400"></i><span id="cpu-cost-val">1</span>
+            <div class="stat-chips">
+                <span class="stat-chip"><small>ためる</small><b id="cpu-chge-val">+1</b></span>
+                <span class="stat-chip"><small>攻撃</small><b id="cpu-atk-val">1</b></span>
+                <span class="stat-chip"><small>攻撃に使う</small><b id="cpu-cost-val">1</b></span>
             </div>
+            <div class="anko-caption">あんこ <b id="cpu-energy-count">0</b> / <span id="cpu-energy-goal">0</span><small>全部たまったら勝ち</small></div>
             <div id="cpu-energy-bar" class="flex flex-wrap gap-1 justify-center max-w-[140px]"></div>
             <div id="cpu-series-stars" class="hidden series-stars mt-2"></div>
             <span id="cpu-name-label"
-                class="text-[10px] md:text-xs font-black text-rose-900 tracking-[0.2em] mt-3 uppercase font-orbitron text-center">CPU</span>
+                class="text-[10px] md:text-xs font-black text-rose-900 tracking-[0.2em] mt-3 uppercase font-orbitron text-center">あいて</span>
         </div>
 
         <!-- イベント時のアイテム選択エリア -->
@@ -497,19 +494,14 @@
 
             <!-- 位置合わせのための透明ダミー要素 -->
             <div class="flex gap-2 mt-2 h-6 invisible"></div>
-            <div class="status-info-bar invisible">
-                <i data-lucide="zap" class="w-3 h-3"></i><span>1</span>
-                <div class="status-info-divider"></div>
-                <i data-lucide="sword" class="w-3 h-3"></i><span>1</span>
-                <div class="status-info-divider"></div>
-                <i data-lucide="battery" class="w-3 h-3"></i><span>1</span>
-            </div>
+            <div class="stat-chips invisible"><span class="stat-chip"><small>.</small><b>1</b></span></div>
+            <div class="anko-caption invisible">.<small>.</small></div>
             <div class="flex flex-wrap gap-1 justify-center max-w-[140px] invisible">
                 <div class="w-3 h-3"></div>
             </div>
 
             <span id="event-npc-name-label"
-                class="text-[10px] md:text-xs font-black text-slate-500 tracking-[0.2em] mt-3 uppercase font-orbitron italic text-center">UNKNOWN</span>
+                class="text-[10px] md:text-xs font-black text-slate-500 tracking-[0.2em] mt-3 uppercase font-orbitron italic text-center">？？？</span>
         </div>
     </main>
 
@@ -525,7 +517,7 @@
             <div class="w-full flex justify-center mb-2">
                 <button id="btn-ready" onclick="confirmCommand()" disabled
                     class="ready-btn w-64 py-3 bg-white text-slate-950 rounded-xl font-black text-xl uppercase shadow-[0_0_20px_rgba(255,255,255,0.4)] transition-all active:scale-95 disabled:opacity-0 disabled:pointer-events-none font-orbitron tracking-widest hover:bg-slate-200">
-                    Ready
+                    これにする
                 </button>
             </div>
 
@@ -533,17 +525,17 @@
             <div class="flex space-x-3 items-end mb-4 pt-4">
                 <button id="cmd-CHARGE" onclick="selectCommand('CHARGE')" class="command-btn btn-charge"><span
                         class="stat-badge" id="badge-charge-val">0</span><img src="./ui/cmd-charge.webp" alt="" class="cmd-img" draggable="false"><span
-                        class="effect-label" id="eff-charge">+1</span></button>
+                        class="effect-label" id="eff-charge">ためる +1</span></button>
                 <button id="cmd-ATTACK" onclick="selectCommand('ATTACK')" class="command-btn btn-attack"><span
-                        class="stat-badge" id="badge-attack-val">1</span><img src="./ui/cmd-attack.webp" alt="" class="cmd-img" draggable="false"><span class="effect-label" id="eff-attack">1 DMG</span></button>
+                        class="stat-badge" id="badge-attack-val">1</span><img src="./ui/cmd-attack.webp" alt="" class="cmd-img" draggable="false"><span class="effect-label" id="eff-attack">こうげき 1</span></button>
                 <button id="cmd-GUARD" onclick="selectCommand('GUARD')" class="command-btn btn-guard"><span
-                        class="stat-badge" id="badge-guard-val">0</span><img src="./ui/cmd-guard.webp" alt="" class="cmd-img" draggable="false"><span class="effect-label" id="eff-guard">BLOCK</span></button>
+                        class="stat-badge" id="badge-guard-val">0</span><img src="./ui/cmd-guard.webp" alt="" class="cmd-img" draggable="false"><span class="effect-label" id="eff-guard">まもる</span></button>
                 <button id="cmd-SKILL" onclick="selectCommand('SKILL')" class="command-btn btn-skill"><span
                         class="stat-badge" id="badge-skill-val">?</span><i data-lucide="star" class="w-8 h-8"></i><span
-                        class="effect-label" id="eff-skill">SKILL</span></button>
+                        class="effect-label" id="eff-skill">わざ</span></button>
             </div>
 
-            <div class="mt-2 font-orbitron text-[10px] font-black on-sky tracking-[0.2em]">TURN <span
+            <div class="mt-2 font-orbitron text-[10px] font-black on-sky tracking-[0.2em]">ターン <span
                     id="turn-display">1</span></div>
         </div>
 
@@ -555,10 +547,10 @@
             </div>
             <!-- コマンドエリア -->
             <div class="flex space-x-3 items-end mb-4 pt-2 justify-center" id="event-cmd-buttons">
-                <button id="event-cmd-0" class="command-btn hidden"><i data-lucide="help-circle" class="w-8 h-8"></i><span class="effect-label">OPT</span></button>
-                <button id="event-cmd-1" class="command-btn hidden"><i data-lucide="help-circle" class="w-8 h-8"></i><span class="effect-label">OPT</span></button>
-                <button id="event-cmd-2" class="command-btn hidden"><i data-lucide="help-circle" class="w-8 h-8"></i><span class="effect-label">OPT</span></button>
-                <button id="event-cmd-3" class="command-btn hidden"><i data-lucide="help-circle" class="w-8 h-8"></i><span class="effect-label">OPT</span></button>
+                <button id="event-cmd-0" class="command-btn hidden"><i data-lucide="help-circle" class="w-8 h-8"></i><span class="effect-label">えらぶ</span></button>
+                <button id="event-cmd-1" class="command-btn hidden"><i data-lucide="help-circle" class="w-8 h-8"></i><span class="effect-label">えらぶ</span></button>
+                <button id="event-cmd-2" class="command-btn hidden"><i data-lucide="help-circle" class="w-8 h-8"></i><span class="effect-label">えらぶ</span></button>
+                <button id="event-cmd-3" class="command-btn hidden"><i data-lucide="help-circle" class="w-8 h-8"></i><span class="effect-label">えらぶ</span></button>
             </div>
         </div>
     </footer>
@@ -572,7 +564,7 @@
             <!-- Result Header -->
             <h2 id="result-title"
                 class="text-5xl font-black italic font-orbitron mb-2 uppercase tracking-tighter drop-shadow-lg z-10">
-                Result</h2>
+                けっか</h2>
             <p id="result-desc" class="text-slate-400 mb-6 font-bold text-sm uppercase z-10 whitespace-pre-line"></p>
 
             <!-- Tower Mode Stats (Hidden by default) -->
@@ -582,12 +574,12 @@
                 <div class="grid grid-cols-2 gap-3 w-full">
                     <!-- Floor Count -->
                     <div class="bg-slate-950/50 p-3 rounded-xl border border-slate-800 flex flex-col items-center">
-                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Floor</span>
+                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">とうたつ階</span>
                         <span id="final-floor-val" class="text-4xl font-black font-orbitron text-amber-400">0</span>
                     </div>
                     <!-- Enemies Defeated -->
                     <div class="bg-slate-950/50 p-3 rounded-xl border border-slate-800 flex flex-col items-center">
-                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Kills</span>
+                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">たおした数</span>
                         <span id="final-kills-val" class="text-4xl font-black font-orbitron text-rose-500">0</span>
                     </div>
                 </div>
@@ -596,8 +588,7 @@
                 <div
                     class="w-full bg-slate-950/50 p-3 rounded-xl border border-slate-800 flex flex-col items-start min-h-[80px]">
                     <span
-                        class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2 w-full text-center">Defeated
-                        Bosses</span>
+                        class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2 w-full text-center">たおしたボス</span>
                     <div id="final-boss-list" class="flex flex-wrap gap-2 justify-center w-full">
                         <!-- Boss icons injected here -->
                     </div>
@@ -608,24 +599,24 @@
                     <!-- Final Status -->
                     <div class="bg-slate-950/50 p-3 rounded-xl border border-slate-800 text-left">
                         <span
-                            class="text-[10px] text-slate-500 font-bold uppercase tracking-widest block mb-1 text-center">Status</span>
+                            class="text-[10px] text-slate-500 font-bold uppercase tracking-widest block mb-1 text-center">のうりょく</span>
                         <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-xs font-orbitron">
-                            <div class="text-rose-400 flex justify-between"><span>HP</span> <span id="res-hp"></span>
+                            <div class="text-rose-400 flex justify-between"><span>体力</span> <span id="res-hp"></span>
                             </div>
-                            <div class="text-red-400 flex justify-between"><span>ATK</span> <span id="res-atk"></span>
+                            <div class="text-red-400 flex justify-between"><span>こうげき</span> <span id="res-atk"></span>
                             </div>
-                            <div class="text-yellow-400 flex justify-between"><span>CHG</span> <span
+                            <div class="text-yellow-400 flex justify-between"><span>ためる</span> <span
                                     id="res-chg"></span></div>
-                            <div class="text-emerald-400 flex justify-between"><span>ENG</span> <span
+                            <div class="text-emerald-400 flex justify-between"><span>はじめのあんこ</span> <span
                                     id="res-eng"></span></div>
                         </div>
                     </div>
                     <!-- Final Skill -->
                     <div
                         class="bg-slate-950/50 p-3 rounded-xl border border-slate-800 flex flex-col items-center justify-center">
-                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-1">Skill</span>
-                        <div id="res-skill-name" class="font-bold text-sm text-purple-300 leading-tight">None</div>
-                        <div id="res-skill-cost" class="text-[10px] text-slate-500 font-orbitron">COST: 0</div>
+                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-1">わざ</span>
+                        <div id="res-skill-name" class="font-bold text-sm text-purple-300 leading-tight">なし</div>
+                        <div id="res-skill-cost" class="text-[10px] text-slate-500 font-orbitron">あんこ 0こ使う</div>
                     </div>
                 </div>
             </div>
@@ -634,7 +625,7 @@
             <div id="online-result-box"
                 class="hidden w-full bg-slate-950/50 p-4 rounded-xl border border-slate-800 mb-4 z-10 flex items-center justify-between">
                 <div class="text-left">
-                    <div class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Rating</div>
+                    <div class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">レート</div>
                     <div id="online-result-rating" class="font-orbitron font-black text-lg text-amber-400"></div>
                 </div>
                 <div id="online-result-delta" class="font-orbitron font-black text-2xl"></div>
@@ -644,14 +635,14 @@
             <!-- VS CPU Series Stats (Hidden by default) -->
             <div id="series-stats" class="w-full hidden flex-col gap-2 mb-6 z-10 bg-slate-950/50 p-4 rounded-xl border border-slate-800">
                 <div class="flex justify-between items-baseline">
-                    <span class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Series</span>
+                    <span class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">これまでの成績</span>
                     <span id="series-count" class="text-[10px] text-slate-400 font-bold font-orbitron"></span>
                 </div>
                 <div class="flex justify-center items-end gap-4 font-orbitron font-black">
-                    <div class="flex flex-col items-center"><span id="series-wins" class="text-3xl text-emerald-400">0</span><span class="text-[10px] text-slate-500">WIN</span></div>
-                    <div class="flex flex-col items-center"><span id="series-losses" class="text-3xl text-rose-500">0</span><span class="text-[10px] text-slate-500">LOSE</span></div>
-                    <div class="flex flex-col items-center"><span id="series-draws" class="text-3xl text-slate-300">0</span><span class="text-[10px] text-slate-500">DRAW</span></div>
-                    <div class="flex flex-col items-center"><span id="series-rate" class="text-3xl text-amber-400">0%</span><span class="text-[10px] text-slate-500">RATE</span></div>
+                    <div class="flex flex-col items-center"><span id="series-wins" class="text-3xl text-emerald-400">0</span><span class="text-[10px] text-slate-500">かち</span></div>
+                    <div class="flex flex-col items-center"><span id="series-losses" class="text-3xl text-rose-500">0</span><span class="text-[10px] text-slate-500">まけ</span></div>
+                    <div class="flex flex-col items-center"><span id="series-draws" class="text-3xl text-slate-300">0</span><span class="text-[10px] text-slate-500">ひきわけ</span></div>
+                    <div class="flex flex-col items-center"><span id="series-rate" class="text-3xl text-amber-400">0%</span><span class="text-[10px] text-slate-500">勝率</span></div>
                 </div>
                 <div id="series-streak" class="text-xs font-bold text-center"></div>
                 <div id="series-history" class="flex flex-wrap gap-1 justify-center"></div>
@@ -663,20 +654,16 @@
                     class="hidden w-full bg-blue-600 text-white py-4 rounded-xl font-black text-lg active:scale-95 hover:bg-blue-500 transition-all shadow-lg shadow-blue-900/40"></button>
 
                 <button id="btn-retry-tower" onclick="retryTower()"
-                    class="w-full bg-amber-600 text-white py-4 rounded-xl font-black uppercase text-lg active:scale-95 hidden hover:bg-amber-500 transition-all shadow-lg shadow-amber-900/40">Retry
-                    Tower</button>
+                    class="w-full bg-amber-600 text-white py-4 rounded-xl font-black uppercase text-lg active:scale-95 hidden hover:bg-amber-500 transition-all shadow-lg shadow-amber-900/40">もう一度いどむ</button>
 
                 <button id="btn-rematch" onclick="rematchGame()"
-                    class="w-full bg-emerald-600 text-white py-4 rounded-xl font-black uppercase text-lg active:scale-95 hidden hover:bg-emerald-500 transition-all shadow-lg shadow-emerald-900/40">Rematch
-                    / もう一度</button>
+                    class="w-full bg-emerald-600 text-white py-4 rounded-xl font-black uppercase text-lg active:scale-95 hidden hover:bg-emerald-500 transition-all shadow-lg shadow-emerald-900/40">もう一度</button>
 
                 <button id="btn-download-log" onclick="downloadBattleLog()"
-                    class="w-full bg-slate-900 border border-slate-700 text-sky-300 py-3 rounded-xl font-bold uppercase text-sm active:scale-95 hover:bg-slate-800 transition-all">Download
-                    Battle Log (JSON)</button>
+                    class="dev-only w-full bg-slate-900 border border-slate-700 text-sky-300 py-3 rounded-xl font-bold uppercase text-sm active:scale-95 hover:bg-slate-800 transition-all">たたかいの記録を保存（開発用）</button>
 
                 <button onclick="restartApp()"
-                    class="w-full bg-slate-800 text-slate-300 py-4 rounded-xl font-black uppercase text-lg active:scale-95 hover:bg-slate-700 transition-all">To
-                    Title</button>
+                    class="w-full bg-slate-800 text-slate-300 py-4 rounded-xl font-black uppercase text-lg active:scale-95 hover:bg-slate-700 transition-all">タイトルへ</button>
             </div>
 
             <!-- Background Decoration -->
@@ -703,9 +690,8 @@
         class="fixed inset-0 z-[160] overlay-bg flex-col items-center justify-start hidden opacity-0 transition-opacity duration-500 p-4 pt-12 pb-12 overflow-y-auto">
         <div class="flex flex-col items-center text-center mb-8">
             <i data-lucide="gem" class="w-16 h-16 text-amber-400 drop-shadow-[0_0_15px_rgba(251,191,36,0.7)] mb-3"></i>
-            <h2 class="text-3xl font-black italic font-orbitron uppercase tracking-tighter text-white">Choose Your
-                Reward</h2>
-            <p class="text-slate-400 font-bold text-sm uppercase">Select one of three options</p>
+            <h2 class="text-3xl font-black italic font-orbitron uppercase tracking-tighter text-white">ごほうびをえらぶ</h2>
+            <p class="text-slate-400 font-bold text-sm uppercase">3つの中から1つえらんでね</p>
         </div>
         <div id="treasure-cards-container" class="flex flex-col gap-4 w-full max-w-2xl justify-center items-center">
             <!-- Cards will be inserted here by JavaScript -->
@@ -717,11 +703,11 @@
         class="fixed inset-0 z-[300] overlay-bg flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
         <div class="w-full max-w-xs bg-slate-900 border-4 border-slate-800 rounded-[3rem] p-8 shadow-2xl text-center">
             <h2 id="confirm-dialog-title" class="text-2xl font-black italic font-orbitron mb-4 text-white uppercase">
-                Confirm</h2>
+                かくにん</h2>
             <p id="confirm-dialog-message" class="text-slate-300 font-bold text-sm mb-8">このキャラクターにしますか？</p>
             <div class="flex flex-col gap-3">
                 <button id="confirm-ok-btn"
-                    class="w-full bg-emerald-600 text-white py-4 rounded-2xl font-black uppercase text-xl active:scale-95 shadow-lg shadow-emerald-900/20">OK</button>
+                    class="w-full bg-emerald-600 text-white py-4 rounded-2xl font-black uppercase text-xl active:scale-95 shadow-lg shadow-emerald-900/20">はい</button>
                 <button id="confirm-cancel-btn"
                     class="w-full bg-slate-800 text-slate-400 py-3 rounded-2xl font-black uppercase text-lg active:scale-95">キャンセル</button>
             </div>
@@ -732,11 +718,9 @@
         class="fixed inset-0 z-[140] flex flex-col items-center justify-start hidden bg-slate-950 text-white overflow-hidden">
         
         <!-- Debug Button -->
-        <button onclick="window.debugForceEvent()" class="absolute top-4 right-4 bg-purple-900/50 text-purple-300 border border-purple-700 px-3 py-1 rounded-full text-[10px] font-orbitron font-black uppercase tracking-widest hover:bg-purple-800 transition-colors z-50">
-            DEBUG
-        </button>
+        <button onclick="window.debugForceEvent()" class="dev-only absolute top-4 right-4 bg-purple-900/50 text-purple-300 border border-purple-700 px-3 py-1 rounded-full text-[10px] font-orbitron font-black uppercase tracking-widest hover:bg-purple-800 transition-colors z-50">開発用</button>
 
-        <h2 class="text-3xl font-black font-orbitron mt-8 mb-4 uppercase tracking-widest sky-heading">Tower Map</h2>
+        <h2 class="text-3xl font-black font-orbitron mt-8 mb-4 uppercase tracking-widest sky-heading">塔の地図</h2>
         
         <!-- Map visualization area -->
         <div id="map-container" class="flex-grow w-full max-w-md relative overflow-y-auto overflow-x-hidden flex flex-col items-center justify-start pb-56 pt-8" style="scrollbar-width: none;">
@@ -745,7 +729,7 @@
 
         <!-- Next Room Choices (Command style) -->
         <div class="w-full absolute bottom-0 bg-slate-900 border-t-2 border-slate-800 p-4 pt-6 rounded-t-3xl shadow-[0_-10px_30px_rgba(0,0,0,0.5)] z-50">
-            <h3 class="text-center font-orbitron font-black text-slate-400 text-sm mb-4 uppercase tracking-widest">Select Next Room</h3>
+            <h3 class="text-center font-orbitron font-black text-slate-400 text-sm mb-4 uppercase tracking-widest">つぎの部屋をえらんでね</h3>
             <div id="map-choices-container" class="flex justify-center gap-4">
                 <!-- Choices injected here -->
             </div>
@@ -757,15 +741,15 @@
         class="fixed inset-0 z-[160] overlay-bg flex-col items-center justify-start hidden opacity-0 transition-opacity duration-500 p-4 pt-12 pb-12 overflow-y-auto">
         <div class="flex flex-col items-center text-center mb-8">
             <i data-lucide="store" class="w-16 h-16 text-sky-400 drop-shadow-[0_0_15px_rgba(56,189,248,0.7)] mb-3"></i>
-            <h2 class="text-3xl font-black italic font-orbitron uppercase tracking-tighter text-white">Merchant</h2>
+            <h2 class="text-3xl font-black italic font-orbitron uppercase tracking-tighter text-white">お店</h2>
             <p class="text-slate-400 font-bold text-sm uppercase flex items-center justify-center gap-1">
-                Your Gold: <span id="shop-gold-display" class="text-amber-400 font-orbitron ml-1">0</span> <i data-lucide="coins" class="w-4 h-4 text-amber-400"></i>
+                もっているお金: <span id="shop-gold-display" class="text-amber-400 font-orbitron ml-1">0</span> <i data-lucide="coins" class="w-4 h-4 text-amber-400"></i>
             </p>
         </div>
         <div id="shop-items-container" class="flex flex-col gap-4 w-full max-w-md justify-center items-center mb-6">
             <!-- Items injected here -->
         </div>
-        <button onclick="leaveShop()" class="bg-slate-800 text-slate-300 py-4 px-12 rounded-xl font-black uppercase text-lg active:scale-95 hover:bg-slate-700 transition-all shadow-lg">Leave Shop</button>
+        <button onclick="leaveShop()" class="bg-slate-800 text-slate-300 py-4 px-12 rounded-xl font-black uppercase text-lg active:scale-95 hover:bg-slate-700 transition-all shadow-lg">お店を出る</button>
     </div>
 
     <!-- Event Overlay -->
@@ -773,7 +757,7 @@
         class="fixed inset-0 z-[160] overlay-bg flex items-center justify-center hidden opacity-0 transition-opacity duration-500 p-4">
         <div class="w-full max-w-md flex flex-col items-center p-8 bg-slate-900 border-4 border-slate-800 rounded-[2rem] shadow-2xl text-center text-white relative">
             <i data-lucide="help-circle" class="w-16 h-16 text-purple-400 drop-shadow-[0_0_15px_rgba(192,132,252,0.7)] mb-4"></i>
-            <h2 id="event-title" class="text-3xl font-black italic font-orbitron mb-4 uppercase tracking-tighter text-purple-300">Unknown Event</h2>
+            <h2 id="event-title" class="text-3xl font-black italic font-orbitron mb-4 uppercase tracking-tighter text-purple-300">なにかが起きる</h2>
             <p id="event-description" class="text-slate-300 font-bold text-sm mb-8 leading-relaxed">...</p>
             <div id="event-choices-container" class="flex flex-col gap-3 w-full">
                 <!-- Choices injected here -->

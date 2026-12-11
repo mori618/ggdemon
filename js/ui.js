@@ -30,9 +30,9 @@ export function renderChars(handleCharSelect) {
     CHARACTERS.forEach(c => {
         const stats = [
             { icon: 'heart', val: c.hp, style: c.hp >= 5 ? 'text-rose-500 fill-rose-500/20' : 'text-rose-400', label: 'HP' },
-            { icon: 'sword', val: c.atk, style: c.atk >= 3 ? 'text-red-500 fill-red-500/20' : 'text-red-400', label: 'ATK' },
-            { icon: 'zap', val: `+${c.chgE}`, style: c.chgE >= 2 ? 'text-yellow-400 fill-yellow-400/20' : 'text-yellow-400', label: 'CHG' },
-            { icon: 'battery', val: c.startE, style: c.startE >= 3 ? 'text-emerald-400 fill-emerald-400/20' : 'text-emerald-400', label: 'ENG' }
+            { icon: 'sword', val: c.atk, style: c.atk >= 3 ? 'text-red-500 fill-red-500/20' : 'text-red-400', label: '攻撃' },
+            { icon: 'zap', val: `+${c.chgE}`, style: c.chgE >= 2 ? 'text-yellow-400 fill-yellow-400/20' : 'text-yellow-400', label: 'ためる' },
+            { icon: 'battery', val: c.startE, style: c.startE >= 3 ? 'text-emerald-400 fill-emerald-400/20' : 'text-emerald-400', label: 'はじめ' }
         ];
 
         const div = document.createElement('div');
@@ -146,8 +146,8 @@ export function updateUI() {
 
     document.getElementById('player-hp-bar').style.width = `${(pHP / player.hp) * 100}%`;
     document.getElementById('cpu-hp-bar').style.width = `${(cHP / cpu.hp) * 100}%`;
-    document.getElementById('player-hp-text').innerText = `HP ${pHP} / ${player.hp}`;
-    document.getElementById('cpu-hp-text').innerText = `HP ${cHP} / ${cpu.hp}`;
+    document.getElementById('player-hp-text').innerText = `体力 ${pHP} / ${player.hp}`;
+    document.getElementById('cpu-hp-text').innerText = `体力 ${cHP} / ${cpu.hp}`;
 
     document.getElementById('player-chge-val').innerText = `+${pChgE}`;
     document.getElementById('player-atk-val').innerText = String(pAtk);
@@ -161,6 +161,9 @@ export function updateUI() {
     for (let i = 0; i < pD.length; i++) pD[i].className = `energy-dot ${i < pEnergy ? 'energy-active' : ''}`;
     const cD = document.getElementById('cpu-energy-bar').children;
     for (let i = 0; i < cD.length; i++) cD[i].className = `energy-dot ${i < cEnergy ? 'energy-active' : ''}`;
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = String(v); };
+    setTxt('player-energy-count', Math.min(pEnergy, player.winE)); setTxt('player-energy-goal', player.winE);
+    setTxt('cpu-energy-count', Math.min(cEnergy, cpu.winE)); setTxt('cpu-energy-goal', cpu.winE);
     document.getElementById('turn-display').innerText = String(turn);
 
     const checkC = (id, cost) => {
@@ -190,8 +193,8 @@ export function updateUI() {
     document.getElementById('cmd-ATTACK').classList.toggle('is-disabled', isAttackDisabled);
     document.getElementById('cmd-GUARD').classList.toggle('is-disabled', isGuardDisabled);
 
-    document.getElementById('eff-charge').innerText = `+${pChgE}`;
-    document.getElementById('eff-attack').innerText = `${pAtk} DMG`;
+    document.getElementById('eff-charge').innerText = `ためる +${pChgE}`;
+    document.getElementById('eff-attack').innerText = `こうげき ${pAtk}`;
 
     const skillBtn = document.getElementById('cmd-SKILL');
     if (playerSkill) {
@@ -203,7 +206,7 @@ export function updateUI() {
     } else {
         isSkillDisabled = true;
         document.getElementById('badge-skill-val').innerText = '-';
-        document.getElementById('eff-skill').innerText = 'NO SKILL';
+        document.getElementById('eff-skill').innerText = 'わざなし';
     }
 
     const isBound = player.effects.some(e => e.type === 'BIND');
@@ -298,20 +301,20 @@ export function showCommandDetail(command) {
 
     switch (command) {
         case 'CHARGE':
-            title = 'CHARGE';
-            description = `エネルギーを <span class="text-yellow-400 font-bold">${pChgE}</span> 獲得する`;
+            title = 'ためる';
+            description = `あんこを <span class="text-yellow-400 font-bold">${pChgE}</span> 獲得する`;
             icon = 'zap';
             color = 'text-yellow-400';
             break;
         case 'ATTACK':
-            title = 'ATTACK';
+            title = 'こうげき';
             description = `敵に <span class="text-rose-400 font-bold">${pAtk}</span> ダメージを与える`;
             icon = 'sword';
             color = 'text-rose-400';
             break;
         case 'GUARD':
-            title = 'GUARD';
-            description = '敵の攻撃をブロックする';
+            title = 'まもる';
+            description = 'あいての攻撃をふせぐ';
             icon = 'shield';
             color = 'text-sky-400';
             break;

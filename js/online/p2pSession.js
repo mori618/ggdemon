@@ -50,7 +50,7 @@ export class P2PSession {
         this.conn = null;
         this.isHost = false;
         this.closed = false;
-        this.oppName = 'Opponent';
+        this.oppName = 'あいて';
         this.helloDone = false;
         this.connectTimer = null;
         this.iceTimer = null;
@@ -171,7 +171,7 @@ export class P2PSession {
             if (msg.v !== PROTOCOL_VERSION) return this.fatal('version_mismatch');
             this.helloDone = true;
             clearTimeout(this.connectTimer);
-            this.oppName = sanitizeName(msg.name) || 'Opponent';
+            this.oppName = sanitizeName(msg.name) || 'あいて';
             this.emit('onPeerConnected', { name: this.oppName });
             this.emit('onPickCharacter');
             return;
