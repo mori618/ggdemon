@@ -676,7 +676,7 @@ function recordSeriesResult(res) {
     for (let i = sr.history.length - 1; i >= 0 && sr.history[i].res === res; i--) streak++;
     const streakEl = document.getElementById('series-streak');
     if (streak >= 2 && res !== 'DRAW') {
-        streakEl.innerText = res === 'VICTORY' ? `🔥 ${streak} 連勝中！` : `${streak} 連敗中…`;
+        streakEl.innerText = res === 'VICTORY' ? `${streak} 連勝中！` : `${streak} 連敗中…`;
         streakEl.className = `text-xs font-bold text-center ${res === 'VICTORY' ? 'text-amber-400' : 'text-rose-400'}`;
     } else {
         streakEl.innerText = '';
