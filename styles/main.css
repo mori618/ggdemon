@@ -1110,3 +1110,37 @@ html body .battle-dialog-card {
     word-break: keep-all;
     overflow-wrap: anywhere;
 }
+
+/* タイトル画面: 背の低いスマホ（ブラウザのバーで縦が狭いとき）でも、
+   のれんとタイトルが重ならず、下の音量まで届くようにする */
+#title-screen {
+    overflow-y: auto;
+    justify-content: flex-start;
+    padding-top: 64px;
+}
+#title-screen .title-head { margin-top: auto; }
+#title-screen .title-volume { margin-bottom: auto; flex-shrink: 0; }
+#title-screen .title-menu { flex-shrink: 0; }
+
+@media (max-height: 760px) {
+    #title-screen .title-head { margin-bottom: 1rem; }
+    #title-screen .title-head h1:first-of-type { font-size: 2.5rem; line-height: 1.1; }
+    #title-screen .title-head h1:nth-of-type(2) { font-size: 3.1rem; line-height: 1.1; }
+    #title-screen .title-head p { margin-top: 0.5rem; }
+    #title-screen .title-taiyaki { width: 56px; height: 56px; }
+    #title-screen .title-menu { margin-bottom: 1rem; }
+    #title-screen .title-menu > * + * { margin-top: 0.6rem; }
+    #title-screen .title-menu .py-5 { padding-top: 0.8rem; padding-bottom: 0.8rem; }
+    #title-screen .title-menu .py-4 { padding-top: 0.65rem; padding-bottom: 0.65rem; }
+    #title-screen .title-menu .py-3 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    #title-screen .title-volume { padding: 0.6rem 1rem; }
+}
+
+/* 見出しがスマホ幅からはみ出さないように */
+#tower-difficulty-screen h2,
+#online-screen > h2 {
+    font-size: clamp(1.3rem, 6.4vw, 1.875rem);
+}
+#select-title {
+    font-size: clamp(1rem, 5vw, 1.5rem);
+}
