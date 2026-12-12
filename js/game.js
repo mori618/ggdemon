@@ -8,6 +8,19 @@ import { calculateTurnResult, updateEffects, calcEffectTotals, getCpuMoveLogic, 
 import { judgeOutcome } from './online/pvp.js';
 import { startBattleLog, getCurrentLog, beginTurnLog, addTurnStep, finishTurnLog, markRevived, endBattleLog } from './battleLog.js';
 
+// たいやきタワーの地図のマスの絵（public/ui/map/*.webp）と、えらぶボタンの名前
+const MAP_NODE_ART = {
+    START:       { img: 'start',    label: 'スタート',   tone: 'calm' },
+    WEAK_BATTLE: { img: 'weak',     label: 'よわい敵',   tone: 'calm' },
+    BATTLE:      { img: 'battle',   label: 'たたかい',   tone: 'fight' },
+    ELITE:       { img: 'elite',    label: 'つよい敵',   tone: 'fight' },
+    TREASURE:    { img: 'treasure', label: 'たから',     tone: 'gold' },
+    SHOP:        { img: 'shop',     label: 'おみせ',     tone: 'calm' },
+    EVENT_SAFE:  { img: 'event',    label: 'できごと',   tone: 'calm' },
+    EVENT_RISK:  { img: 'risk',     label: 'あぶない',   tone: 'fight' },
+    BOSS:        { img: 'boss',     label: 'ボス',       tone: 'boss' },
+};
+
 const bumpAiLevel = (lv, dir) => {
     const order = ['EASY', 'NORMAL', 'HARD', 'EXPERT'];
     const i = Math.max(0, order.indexOf(lv));
@@ -1211,20 +1224,10 @@ function renderMapNodes(container) {
             const isPast = gameState.currentFloorIndex > node.floor;
             const isSelectable = gameState.currentMapNode && gameState.currentMapNode.children.includes(node.id);
             
-            let icon = 'help-circle';
-            let colorClass = 'text-slate-500';
-            let bgClass = 'bg-slate-800 border-slate-700';
-            
-            if (node.type === 'START') { icon = 'flag'; colorClass = 'text-emerald-400'; }
-            else if (node.type === 'WEAK_BATTLE') { icon = 'sword'; colorClass = 'text-lime-400'; }
-            else if (node.type === 'BATTLE') { icon = 'swords'; colorClass = 'text-rose-400'; }
-            else if (node.type === 'ELITE') { icon = 'skull'; colorClass = 'text-rose-600'; }
-            else if (node.type === 'TREASURE') { icon = 'gem'; colorClass = 'text-amber-400'; }
-            else if (node.type === 'SHOP') { icon = 'store'; colorClass = 'text-sky-400'; }
-            else if (node.type === 'EVENT_SAFE') { icon = 'help-circle'; colorClass = 'text-sky-300'; }
-            else if (node.type === 'EVENT_RISK') { icon = 'alert-triangle'; colorClass = 'text-rose-500'; }
-            else if (node.type === 'BOSS') { icon = 'skull'; colorClass = 'text-purple-500'; bgClass = 'bg-slate-800 animate-pulse border-purple-500/50 drop-shadow-[0_0_15px_rgba(168,85,247,0.5)] scale-125'; }
-            
+            const art = MAP_NODE_ART[node.type] || MAP_NODE_ART.EVENT_SAFE;
+            const stateClasses = [];
+            if (node.type === 'BOSS') stateClasses.push('is-boss');
+
             // Hidden logic
             if (node.hidden) {
                 const isParentCurrent = gameState.currentMapNode && node.parents.includes(gameState.currentMapNode.id);
@@ -1233,25 +1236,15 @@ function renderMapNodes(container) {
                     return; // skip rendering
                 }
                 // Special style for revealed hidden nodes
-                if (!isPastOrCurrent) {
-                    bgClass = 'bg-slate-800 border-amber-400 animate-pulse drop-shadow-[0_0_10px_rgba(251,191,36,0.8)]';
-                }
+                if (!isPastOrCurrent) stateClasses.push('is-secret');
             }
 
-            if (isCurrent) {
-                bgClass = 'bg-slate-700 border-emerald-400 animate-pulse';
-                colorClass = 'text-emerald-400';
-            } else if (isPast) {
-                bgClass = 'bg-slate-900 border-slate-800';
-                colorClass = 'text-slate-600';
-            } else if (isSelectable) {
-                if (!node.hidden) {
-                    bgClass = 'bg-slate-800 border-sky-400';
-                }
-            }
-            
-            nodeDiv.className = `w-12 h-12 rounded-full border-2 ${bgClass} flex justify-center items-center relative transition-all`;
-            nodeDiv.innerHTML = `<i data-lucide="${icon}" class="w-6 h-6 ${colorClass}"></i>`;
+            if (isCurrent) stateClasses.push('is-current');
+            else if (isPast) stateClasses.push('is-past');
+            else if (isSelectable) stateClasses.push('is-selectable');
+
+            nodeDiv.className = `map-node ${stateClasses.join(' ')}`;
+            nodeDiv.innerHTML = `<img class="map-node-img" src="./ui/map/${art.img}.webp" alt="${art.label}" draggable="false">`;
             nodeDiv.id = `ui-${node.id}`;
             
             layerDiv.appendChild(nodeDiv);
@@ -1375,61 +1368,20 @@ function renderMapChoices(container) {
         
         const btn = document.createElement('button');
         
-        let icon = 'swords';
-        let label = 'BATTLE';
-        let bgClass = 'bg-rose-950/40 border-rose-900 text-rose-300 hover:bg-rose-900/60 hover:border-rose-700 hover:text-rose-100';
-        let iconColor = 'text-rose-400 group-hover:text-rose-200';
-        
-        if (targetNode.type === 'TREASURE') {
-            icon = 'gem';
-            label = 'TREASURE';
-            bgClass = 'bg-amber-950/40 border-amber-900 text-amber-300 hover:bg-amber-900/60 hover:border-amber-700 hover:text-amber-100';
-            iconColor = 'text-amber-400 group-hover:text-amber-200';
-        } else if (targetNode.type === 'SHOP') {
-            icon = 'store';
-            label = 'SHOP';
-            bgClass = 'bg-sky-950/40 border-sky-900 text-sky-300 hover:bg-sky-900/60 hover:border-sky-700 hover:text-sky-100';
-            iconColor = 'text-sky-400 group-hover:text-sky-200';
-        } else if (targetNode.type === 'EVENT_SAFE') {
-            icon = 'help-circle';
-            label = 'EVENT';
-            bgClass = 'bg-sky-950/40 border-sky-900 text-sky-300 hover:bg-sky-900/60 hover:border-sky-700 hover:text-sky-100';
-            iconColor = 'text-sky-400 group-hover:text-sky-200';
-        } else if (targetNode.type === 'EVENT_RISK') {
-            icon = 'alert-triangle';
-            label = 'EVENT';
-            bgClass = 'bg-rose-950/40 border-rose-900 text-rose-300 hover:bg-rose-900/60 hover:border-rose-700 hover:text-rose-100';
-            iconColor = 'text-rose-500 group-hover:text-rose-300';
-        } else if (targetNode.type === 'WEAK_BATTLE') {
-            icon = 'sword';
-            label = 'WEAK';
-            bgClass = 'bg-lime-950/40 border-lime-800 text-lime-200 hover:bg-lime-900/60 hover:border-lime-500 hover:text-white';
-            iconColor = 'text-lime-500 group-hover:text-lime-300';
-        } else if (targetNode.type === 'ELITE') {
-            icon = 'skull';
-            label = 'ELITE';
-            bgClass = 'bg-rose-950/40 border-rose-600 text-rose-200 hover:bg-rose-900/60 hover:border-rose-400 hover:text-white hover:shadow-[0_0_10px_rgba(225,29,72,0.5)]';
-            iconColor = 'text-rose-600 group-hover:text-rose-400';
-        } else if (targetNode.type === 'BOSS') {
-            icon = 'skull';
-            label = 'BOSS';
-            bgClass = 'bg-rose-950 border-rose-600 text-white hover:bg-rose-900 hover:border-rose-400 hover:shadow-[0_0_15px_rgba(225,29,72,0.5)]';
-            iconColor = 'text-rose-400 group-hover:text-white';
-        }
-        
+        const art = MAP_NODE_ART[targetNode.type] || MAP_NODE_ART.BATTLE;
+        let label = art.label;
+        const choiceClasses = ['map-choice', `map-choice--${art.tone}`];
         if (targetNode.hidden) {
-            bgClass += ' ring-2 ring-amber-400/80 ring-offset-2 ring-offset-slate-900 animate-pulse drop-shadow-[0_0_10px_rgba(251,191,36,0.5)]';
-            label = 'HIDDEN';
+            choiceClasses.push('is-secret');
+            label = 'かくし部屋';
         }
-        
-        btn.className = `command-btn group w-24 h-24 flex flex-col items-center justify-center border-2 rounded-2xl transition-all shadow-lg backdrop-blur-sm relative overflow-hidden active:scale-95 ${bgClass}`;
-        
+
+        btn.className = `command-btn ${choiceClasses.join(' ')}`;
         btn.innerHTML = `
-            <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent pointer-events-none"></div>
-            <i data-lucide="${icon}" class="w-8 h-8 mb-2 z-10 transition-colors drop-shadow-md ${iconColor}"></i>
-            <span class="font-orbitron font-black text-[10px] tracking-widest z-10 transition-colors uppercase">${label}</span>
+            <img class="map-choice-img" src="./ui/map/${art.img}.webp" alt="" draggable="false">
+            <span class="map-choice-label">${label}</span>
         `;
-        
+
         btn.onclick = () => window.enterRoom(targetNode);
         container.appendChild(btn);
     });

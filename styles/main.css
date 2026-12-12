@@ -1980,3 +1980,108 @@ html body .damage-number {
     .confirm-btn { padding: 8px 12px; font-size: 17px; }
     html body #battle-goal-hint { display: none; }
 }
+
+/* たいやきタワーの地図: マスは縁日の丸い札、中に絵 */
+.map-node {
+    width: 52px;
+    height: 52px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: radial-gradient(circle at 50% 38%, #fffaf0 0%, #f6e2bf 70%, #e7c28d 100%);
+    border: 3px solid #5a3417;
+    box-shadow: 0 3px 0 #2a1709, 0 6px 10px rgba(30, 15, 5, 0.45);
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+.map-node-img {
+    width: 78%;
+    height: 78%;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+}
+.map-node.is-boss {
+    width: 68px;
+    height: 68px;
+    border-color: #b8860b;
+    background: radial-gradient(circle at 50% 40%, #fff3d6 0%, #f3c96b 75%, #c9902c 100%);
+    box-shadow: 0 3px 0 #2a1709, 0 0 18px rgba(255, 190, 70, 0.65);
+}
+.map-node.is-past {
+    background: #4a3526;
+    border-color: #2f2016;
+    box-shadow: 0 2px 0 #1a0e05;
+}
+.map-node.is-past .map-node-img { filter: grayscale(1) brightness(0.75); opacity: 0.5; }
+.map-node.is-selectable {
+    border-color: #ffb43b;
+    animation: map-node-glow 1.6s ease-in-out infinite;
+}
+.map-node.is-current {
+    border-color: #2fb36d;
+    transform: scale(1.12);
+    box-shadow: 0 3px 0 #1f5c3a, 0 0 0 4px rgba(47, 179, 109, 0.35), 0 0 16px rgba(47, 179, 109, 0.6);
+}
+.map-node.is-current::after {
+    content: 'いま';
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 1px 7px;
+    border-radius: 9999px;
+    background: #2fb36d;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 2px 0 #1f5c3a;
+}
+.map-node.is-secret {
+    border-style: dashed;
+    border-color: #ffd34d;
+    animation: map-node-glow 1.2s ease-in-out infinite;
+}
+@keyframes map-node-glow {
+    0%, 100% { box-shadow: 0 3px 0 #2a1709, 0 0 0 0 rgba(255, 180, 59, 0.0); }
+    50% { box-shadow: 0 3px 0 #2a1709, 0 0 0 5px rgba(255, 180, 59, 0.45), 0 0 16px rgba(255, 180, 59, 0.7); }
+}
+
+/* つぎのマスをえらぶボタン */
+.command-btn.map-choice {
+    width: 96px;
+    height: 104px;
+    gap: 4px;
+    padding: 8px 4px 6px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #fff8ea 0%, #f2dbb4 100%);
+    color: #3b2210;
+}
+.command-btn.map-choice:active { transform: translateY(3px); box-shadow: 0 1px 0 #2a1709; }
+.map-choice-img {
+    width: 58px;
+    height: 58px;
+    object-fit: contain;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 2px rgba(40, 20, 10, 0.25));
+}
+.map-choice-label {
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+}
+.command-btn.map-choice--fight { background: linear-gradient(180deg, #ffeee6 0%, #f6c3b0 100%); }
+.command-btn.map-choice--gold { background: linear-gradient(180deg, #fff6d8 0%, #f6d684 100%); }
+.command-btn.map-choice--boss {
+    background: linear-gradient(180deg, #3a2410 0%, #1d1208 100%);
+    color: #ffd98a;
+    border-color: #b8860b;
+}
+.command-btn.map-choice.is-secret {
+    border-style: dashed;
+    border-color: #ffb43b;
+    animation: map-node-glow 1.2s ease-in-out infinite;
+}
