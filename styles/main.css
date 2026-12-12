@@ -2027,7 +2027,7 @@ html body .damage-number {
 .map-node.is-current::after {
     content: 'いま';
     position: absolute;
-    bottom: -20px;
+    top: -20px;
     left: 50%;
     transform: translateX(-50%);
     padding: 1px 7px;
