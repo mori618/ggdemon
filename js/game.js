@@ -529,7 +529,7 @@ function showFinal(cpuEWin) {
 
     tit.innerText = RESULT_LABELS[res] || res;
     desc.innerText = d;
-    tit.className = `text-5xl font-black italic font-orbitron mb-2 uppercase tracking-tighter drop-shadow-lg z-10 ${res === 'VICTORY' ? 'text-emerald-400' : res === 'DEFEAT' ? 'text-rose-500' : 'text-white'}`;
+    tit.className = `text-5xl font-black italic font-orbitron mb-2 uppercase tracking-tighter drop-shadow-lg z-10 ${res === 'VICTORY' ? 'text-emerald-400 res-victory' : res === 'DEFEAT' ? 'text-rose-500 res-defeat' : 'text-white'}`;
 
     retryB?.classList.add('hidden');
     const rematchB = document.getElementById('btn-rematch');

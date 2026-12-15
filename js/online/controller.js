@@ -552,7 +552,7 @@ function showResult(title, desc, result, rating) {
 
     const tit = $('result-title');
     tit.innerText = ({ VICTORY: 'かち', DEFEAT: 'まけ', DRAW: 'ひきわけ', 'NO CONTEST': '勝負なし' })[title] || title;
-    tit.className = `text-5xl font-black italic font-orbitron mb-2 uppercase tracking-tighter drop-shadow-lg z-10 ${result === RESULTS.WIN ? 'text-emerald-400' : result === RESULTS.LOSE ? 'text-rose-500' : 'text-white'}`;
+    tit.className = `text-5xl font-black italic font-orbitron mb-2 uppercase tracking-tighter drop-shadow-lg z-10 ${result === RESULTS.WIN ? 'text-emerald-400 res-victory' : result === RESULTS.LOSE ? 'text-rose-500 res-defeat' : 'text-white'}`;
     $('result-desc').innerText = desc;
 
     show('tower-result-stats', false);
