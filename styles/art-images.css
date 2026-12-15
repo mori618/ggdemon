@@ -38,6 +38,9 @@ html body .fighter-panel .stat-chip b { color: #3a1f0c; }
     box-sizing: border-box;
     width: min(100%, 380px);
 }
+/* 2-3 の続き: 台が広くなった分、両横のたい焼きを内側に寄せて画面からはみ出さないようにする */
+#title-screen .title-head .title-taiyaki-l { left: -18px; }
+#title-screen .title-head .title-taiyaki-r { right: -18px; }
 
 /* 2-4, 2-5 勝ち・負けの札: 結果の「かち」「まけ」の後ろ */
 #result-title.res-victory,
