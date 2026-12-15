@@ -6,14 +6,19 @@
 
 /* 2-1 枠の板: バトル画面の名前・体力の枠 */
 .fighter-panel {
-    border: 14px solid transparent !important;
-    border-image: url('../ui/frame_panel.webp') 70 fill / 14px stretch;
-    border-radius: 0;
-    background: none;
+    border: 0 !important;
+    border-radius: 14px;
+    background: url('../ui/frame_panel.webp') center / 100% 100% no-repeat !important;
     color: #3a1f0c;
     box-shadow: 0 6px 12px rgba(40, 20, 10, 0.3) !important;
-    padding: 2px 4px 3px;
+    padding: 14px 16px 15px;
 }
+
+/* 2-1 の続き: 明るい木の板の上でも読めるように文字を濃くする */
+html body .fighter-panel .panel-head .fighter-name { color: #3a1f0c; }
+html body .fighter-panel .stat-chip { background: rgba(58, 31, 12, 0.16); }
+html body .fighter-panel .stat-chip small { color: #5a3415; }
+html body .fighter-panel .stat-chip b { color: #3a1f0c; }
 
 /* 2-2 ボタンの板: タイトルのメニュー */
 .title-menu > button {
@@ -21,6 +26,8 @@
     border: 0 !important;
     box-shadow: 0 6px 10px rgba(40, 20, 10, 0.3) !important;
     color: #3a1f0c !important;
+    font-size: clamp(15px, 5vw, 22px) !important;
+    white-space: nowrap;
 }
 
 /* 2-3 ロゴの台: タイトルの「たい焼き バトル」の後ろ */
