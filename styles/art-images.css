@@ -34,6 +34,8 @@ html body .fighter-panel .stat-chip b { color: #3a1f0c; }
 #title-screen .title-head {
     background: url('../ui/logo_plate.webp') center / contain no-repeat;
     padding: 34px 40px 30px;
+    /* 内側の余白を幅に含めて、iPhone幅で横にはみ出さないようにする */
+    box-sizing: border-box;
     width: min(100%, 380px);
 }
 
