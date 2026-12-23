@@ -1,0 +1,57 @@
+/*
+ * 生成した絵の差し替え（2026-12-15、確認用）
+ * 番号は image-prompts の番号。絵ごとにブロックを分けてあるので、
+ * 使わない絵はそのブロックを消せば元の見た目（CSS）に戻る。
+ */
+
+/* 2-1 枠の板: バトル画面の名前・体力の枠 */
+.fighter-panel {
+    border: 0 !important;
+    border-radius: 14px;
+    background: url('../ui/frame_panel.webp') center / 100% 100% no-repeat !important;
+    color: #3a1f0c;
+    box-shadow: 0 6px 12px rgba(40, 20, 10, 0.3) !important;
+    padding: 14px 16px 15px;
+}
+
+/* 2-1 の続き: 明るい木の板の上でも読めるように文字を濃くする */
+html body .fighter-panel .panel-head .fighter-name { color: #3a1f0c; }
+html body .fighter-panel .stat-chip { background: rgba(58, 31, 12, 0.16); }
+html body .fighter-panel .stat-chip small { color: #5a3415; }
+html body .fighter-panel .stat-chip b { color: #3a1f0c; }
+
+/* 2-2 ボタンの板: タイトルのメニュー */
+.title-menu > button {
+    background: url('../ui/button_plate.webp') center / 100% 100% no-repeat !important;
+    border: 0 !important;
+    box-shadow: 0 6px 10px rgba(40, 20, 10, 0.3) !important;
+    color: #3a1f0c !important;
+    font-size: clamp(15px, 5vw, 22px) !important;
+    white-space: nowrap;
+}
+
+/* 2-3 ロゴの台: タイトルの「たい焼き バトル」の後ろ */
+#title-screen .title-head {
+    background: url('../ui/logo_plate.webp') center / contain no-repeat;
+    padding: 34px 40px 30px;
+    /* 内側の余白を幅に含めて、iPhone幅で横にはみ出さないようにする */
+    box-sizing: border-box;
+    width: min(100%, 380px);
+}
+/* 2-3 の続き: 台が広くなった分、両横のたい焼きを内側に寄せて画面からはみ出さないようにする */
+#title-screen .title-head .title-taiyaki-l { left: -18px; }
+#title-screen .title-head .title-taiyaki-r { right: -18px; }
+
+/* 2-4, 2-5 勝ち・負けの札: 結果の「かち」「まけ」の後ろ */
+#result-title.res-victory,
+#result-title.res-defeat {
+    padding: 18px 48px 22px;
+    background: url('../ui/win_tag.webp') center / contain no-repeat;
+    color: #fff7e6 !important;
+    text-shadow: 0 2px 0 #7a1414, 2px 0 0 #7a1414, -2px 0 0 #7a1414, 0 -2px 0 #7a1414;
+}
+#result-title.res-defeat {
+    background-image: url('../ui/lose_tag.webp');
+    color: #4a3a2a !important;
+    text-shadow: none;
+}
