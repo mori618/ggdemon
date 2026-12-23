@@ -114,7 +114,8 @@ export function setMessage(m) {
 
 export function updateUI() {
     const { player, cpu, pHP, cHP, pEnergy, cEnergy, turn, isProc, selectedCmd, playerSkill } = gameState;
-    if (!player) return;
+    // タワーの最初の地図など、まだ相手がいないときはバトル画面を描かない
+    if (!player || !cpu) return;
 
     const pAtk = player.atk + (player.tempAtk || 0);
     const cAtk = cpu.atk + (cpu.tempAtk || 0);
